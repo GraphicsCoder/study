@@ -198,6 +198,14 @@
   .chip.hot small{opacity:.85}
 
   .tip{font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:12px}
+  .ctrl a.dl{border:1px solid var(--line);background:#121a30;color:var(--ink);border-radius:99px;padding:9px 16px;font-size:14px;text-decoration:none}
+  .ctrl a.dl:hover{border-color:var(--brand)}
+
+  /* 渲染模式（?render=1）：无头浏览器录 mp4 用。只留舞台，铺满整个视口，没有圆角和边框。 */
+  body.render{background:#000}
+  body.render .wrap{max-width:none;padding:0}
+  body.render .topbar,body.render .ctrl,body.render .wall,body.render .tip,body.render .cover{display:none}
+  body.render .stage{position:fixed;inset:0;aspect-ratio:auto;border-radius:0;border:0;box-shadow:none}
 
   @media (max-width:520px){
     .wrap{padding:10px 8px 40px}
@@ -315,6 +323,7 @@
   <button id="btnRestart">↺ 重播</button>
   <div class="sp">速度 <input type="range" id="rate" min="0.7" max="2" step="0.1" value="1"><span id="rateV">1.0×</span></div>
   <label class="tg"><input type="checkbox" id="tgCn" checked> 中文字幕</label>
+  <a class="dl" href="视频/英语4A-Unit7.mp4" download="英语4A Unit 7 Healthy food.mp4">⬇ 下载 mp4</a>
 </div>
 
 <div class="wall">
@@ -324,14 +333,15 @@
 
 <p class="tip">
   看完一遍，把「中文字幕」关掉再看一遍，试试只听英文能不能跟上。单词墙上的词点一下能听发音。<br>
-  抢答环节先亮图再揭晓，比 Robo 先喊出来才算赢。键盘：空格 播放/暂停，← → 上一句/下一句。
+  抢答环节先亮图再揭晓，比 Robo 先喊出来才算赢。键盘：空格 播放/暂停，← → 上一句/下一句。<br>
+  「下载 mp4」是同一条片子的视频文件，存到手机里离线也能看、也能转发。iPad 上点开后用分享按钮存到「照片」。
 </p>
 
 </div>
 
-<script src="英语4A词库.js?v=202611291315"></script>
-<script src="U7视频脚本.js?v=202611291315"></script>
-<script src="U7视频音频.js?v=202611291315"></script>
+<script src="英语4A词库.js?v=202611291348"></script>
+<script src="U7视频脚本.js?v=202611291348"></script>
+<script src="U7视频音频.js?v=202611291348"></script>
 <script>
 (function () {
   "use strict";
@@ -506,6 +516,19 @@
   var idx = -1, playing = false, timer = null, cur = null, curScene = null, ended = false;
   var SPEAKER = { robo:"🤖", lisa:"👧", word:"🔊" };
 
+  /* 渲染模式：渲染视频.js 用无头浏览器打开 ?render=1，录屏的同时从这里读每一拍
+     实际开始的时刻（epoch 毫秒）和它的配音文件，事后把配音按时刻对齐铺到视频上。
+     时刻取配音真正响起（playing 事件）的那一刻，不是发出 play() 的那一刻。 */
+  var RENDER = /[?&]render=1/.test(location.search);
+  if (RENDER) {
+    document.body.classList.add("render");
+    window.__render = { beats: [], done: 0, start: function () { restart(); } };
+  }
+  function stamp(i, audio) {
+    if (!RENDER) return;
+    window.__render.beats.push({ i: i, at: performance.timeOrigin + performance.now(), audio: audio || null });
+  }
+
   function stopCur() {
     if (timer) { clearTimeout(timer); timer = null; }
     if (cur) { cur.onended = null; cur.onerror = null; cur.pause(); cur = null; }
@@ -533,10 +556,11 @@
     idx = i; ended = false; render(i);
     var b = BEATS[i];
     if (!playing) return;
-    if (!b.t) { timer = setTimeout(function () { playBeat(i + 1); }, (b.wait || 1200) / rate()); return; }
+    if (!b.t) { stamp(i); timer = setTimeout(function () { playBeat(i + 1); }, (b.wait || 1200) / rate()); return; }
     var f = M[S.audioKey(b)];
     if (f) {
       cur = new Audio(AUDIO_BASE + f); cur.playbackRate = rate();
+      cur.onplaying = function () { stamp(i, AUDIO_BASE + f); };
       cur.onended = function () { timer = setTimeout(function () { playBeat(i + 1); }, 350 / rate()); };
       cur.onerror = function () { fallback(b, i); };
       cur.play().catch(function () { fallback(b, i); });
@@ -556,7 +580,10 @@
 
   function rate() { return parseFloat($("rate").value) || 1; }
 
-  function finish() { playing = false; ended = true; idx = BEATS.length - 1; $("btnPlay").textContent = "↺ 再看一遍"; }
+  function finish() {
+    playing = false; ended = true; idx = BEATS.length - 1; $("btnPlay").textContent = "↺ 再看一遍";
+    if (RENDER) window.__render.done = performance.timeOrigin + performance.now();
+  }
 
   function restart() { stopCur(); idx = -1; curScene = null; ended = false; relight(); playing = true; $("btnPlay").textContent = "⏸ 暂停"; playBeat(0); }
 
@@ -586,6 +613,6 @@
   render(0);
 })();
 </script>
-<script src="检查更新.js?v=202611291315" data-build="202611291315"></script>
+<script src="检查更新.js?v=202611291348" data-build="202611291348"></script>
 </body>
 </html>
