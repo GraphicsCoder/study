@@ -214,7 +214,7 @@
 <div class="wrap">
 
 <div class="topbar">
-  <a href="index.html">‹ 返回</a>
+  <a href="英语4A短视频.html">‹ AI 短视频</a>
   <h1>Unit 7 · Healthy food</h1>
   <span class="ai">AI 短视频</span>
 </div>
@@ -236,7 +236,7 @@
     <div class="phone" id="phone">
       <div class="dial">📱</div>
       <div class="cam" id="camRobo"><span>🤖</span><span class="nm">Robo</span><span class="rec"></span></div>
-      <div class="cam" id="camMei"><span>👧</span><span class="nm">Mei</span><span class="rec"></span></div>
+      <div class="cam" id="camLisa"><span>👧</span><span class="nm">Lisa</span><span class="rec"></span></div>
       <div class="bubble" id="bubble">…</div>
     </div>
   </section>
@@ -329,9 +329,9 @@
 
 </div>
 
-<script src="英语4A词库.js?v=202611291309"></script>
-<script src="U7视频脚本.js?v=202611291309"></script>
-<script src="U7视频音频.js?v=202611291309"></script>
+<script src="英语4A词库.js?v=202611291315"></script>
+<script src="U7视频脚本.js?v=202611291315"></script>
+<script src="U7视频音频.js?v=202611291315"></script>
 <script>
 (function () {
   "use strict";
@@ -403,7 +403,7 @@
 
   /* 每个场景进场时先回到初始状态，往回跳着看才不会乱 */
   function resetScene(id) {
-    if (id === "call") { $("phone").classList.remove("ring"); $("bubble").innerHTML = "…"; $("camRobo").classList.remove("talk"); $("camMei").classList.remove("talk"); }
+    if (id === "call") { $("phone").classList.remove("ring"); $("bubble").innerHTML = "…"; $("camRobo").classList.remove("talk"); $("camLisa").classList.remove("talk"); }
     if (id === "menu") { document.querySelectorAll("#s-menu .it").forEach(function (d) { d.classList.remove("on"); }); $("fav").innerHTML = ""; }
     if (id === "power") { ["barEnergy","barProtein","barVitamin"].forEach(function (b) { $(b).classList.remove("on"); }); $("verdict").classList.remove("on"); $("plate").classList.remove("scan"); hotPlate([]); }
     if (id === "week") { document.querySelectorAll("#cal .d").forEach(function (d) { d.className = "d"; d.querySelector(".m").textContent = ""; }); $("weekQ").textContent = "How often…?"; $("weekAns").textContent = ""; }
@@ -433,7 +433,7 @@
       var html = mark(b.t, b.hl);
       if (b.s === "call") {
         $("phone").classList.remove("ring");
-        $("camRobo").classList.toggle("talk", arg === "robo"); $("camMei").classList.toggle("talk", arg === "mei");
+        $("camRobo").classList.toggle("talk", arg === "robo"); $("camLisa").classList.toggle("talk", arg === "lisa");
         $("bubble").innerHTML = (arg === "robo" ? "🤖 " : "👧 ") + html;
       } else if (b.s === "menu") {
         $("fav").innerHTML = (arg === "robo" ? "🤖 " : "👧 ") + html + (arg === "robo" ? ' <span class="zap">⚡</span>' : "");
@@ -504,7 +504,7 @@
 
   /* ---------- 播放器 ---------- */
   var idx = -1, playing = false, timer = null, cur = null, curScene = null, ended = false;
-  var SPEAKER = { robo:"🤖", mei:"👧", word:"🔊" };
+  var SPEAKER = { robo:"🤖", lisa:"👧", word:"🔊" };
 
   function stopCur() {
     if (timer) { clearTimeout(timer); timer = null; }
@@ -586,6 +586,6 @@
   render(0);
 })();
 </script>
-<script src="检查更新.js?v=202611291309" data-build="202611291309"></script>
+<script src="检查更新.js?v=202611291315" data-build="202611291315"></script>
 </body>
 </html>

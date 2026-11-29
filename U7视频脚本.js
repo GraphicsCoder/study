@@ -4,14 +4,14 @@
  * 播放器按顺序一条条放，放完这条的配音再放下一条，所以不用掐时间。
  *
  *   s     属于哪个场景（换场景时播放器做转场）
- *   v     配音角色：robo 机器人 / mei 小美 / word 单词朗读（全英文，没有中文旁白）
+ *   v     配音角色：robo 机器人 / lisa 女孩 Lisa / word 单词朗读（全英文，没有中文旁白）
  *   t     说的话（就是送去生成配音的原文）
  *   cn    中文字幕（没有就不显示）
  *   hl    这一拍要点亮的目标词（必须是预习单 Unit 7 里的原词）
  *   act   场景动作，播放器照着做：menu:milk、bar:energy、cal:7、quiz:🍌 ……
  *   wait  不说话、纯等待多少毫秒（抢答环节先亮图再揭晓）
  *
- * 故事：机器人 Robo 早上给小美打视频电话，用「AI 菜单」帮她把无聊的早餐
+ * 故事：机器人 Robo 早上给 Lisa 打视频电话，用「AI 菜单」帮她把无聊的早餐
  * 换成健康早餐——顺带把 21 个词全说一遍。结尾大字打出口号：AI 学习的时代来了（屏幕上打中文，配音只有英文）。
  *
  * 生成U7视频音频.py 会把这里每一条 t 生成 mp3；浏览器里挂到 window.U7脚本。
@@ -25,7 +25,7 @@
      旁白要交代的事画面都在演，中文只留在字幕里。 */
   var VOICES = {
     robo: { voice: "en-GB-RyanNeural",      rate: "-8%",  pitch: "+18Hz" },
-    mei:  { voice: "en-GB-SoniaNeural",     rate: "-10%", pitch: "+6Hz"  },
+    lisa: { voice: "en-GB-SoniaNeural",     rate: "-10%", pitch: "+6Hz"  },
     word: { voice: "en-GB-SoniaNeural",     rate: "-18%", pitch: "+0Hz"  }
   };
 
@@ -36,10 +36,10 @@
 
     /* ---------- 场景一：视频通话 ---------- */
     { s: "call", v: "robo", t: "It's seven o'clock. Ring, ring!", cn: "早上七点。叮铃铃！", act: "ring" },
-    { s: "call", v: "robo", t: "Good morning, Mei! Let's make a video call about breakfast!",
-      cn: "早上好，小美！我们来视频聊聊早餐吧！", act: "say:robo", hl: ["make a video call", "breakfast"] },
-    { s: "call", v: "mei",  t: "Breakfast? I eat bread every day. It's so boring!",
-      cn: "早餐？我每天都吃面包，好无聊啊！", act: "say:mei", hl: ["eat", "every day"] },
+    { s: "call", v: "robo", t: "Good morning, Lisa! Let's make a video call about breakfast!",
+      cn: "早上好，Lisa！我们来视频聊聊早餐吧！", act: "say:robo", hl: ["make a video call", "breakfast"] },
+    { s: "call", v: "lisa", t: "Breakfast? I eat bread every day. It's so boring!",
+      cn: "早餐？我每天都吃面包，好无聊啊！", act: "say:lisa", hl: ["eat", "every day"] },
     { s: "call", v: "robo", t: "Don't cry! I have an AI menu. It's easy!",
       cn: "别喊啦！我有一份 AI 菜单，很简单的！", act: "say:robo", hl: ["cry", "menu", "easy"] },
 
@@ -50,8 +50,8 @@
     { s: "menu", v: "word", t: "juice",      cn: "果汁",  act: "menu:juice",     hl: ["juice"] },
     { s: "menu", v: "word", t: "banana",     cn: "香蕉",  act: "menu:banana",    hl: ["banana"] },
     { s: "menu", v: "word", t: "vegetable",  cn: "蔬菜",  act: "menu:vegetable", hl: ["vegetable"] },
-    { s: "menu", v: "mei",  t: "Wow! Milk, soya milk, juice, a banana and vegetables. What's your favourite?",
-      cn: "哇！牛奶、豆浆、果汁、香蕉还有蔬菜。你最喜欢哪个？", act: "say:mei", hl: ["favourite"] },
+    { s: "menu", v: "lisa", t: "Wow! Milk, soya milk, juice, a banana and vegetables. What's your favourite?",
+      cn: "哇！牛奶、豆浆、果汁、香蕉还有蔬菜。你最喜欢哪个？", act: "say:lisa", hl: ["favourite"] },
     { s: "menu", v: "robo", t: "My favourite is... electricity! Beep boop!",
       cn: "我最喜欢的是……电！哔卟！", act: "say:robo", hl: ["favourite"] },
 
@@ -63,15 +63,15 @@
       cn: "牛奶和豆浆给你蛋白质！", act: "bar:protein", hl: ["protein", "milk", "soya milk"] },
     { s: "power", v: "robo", t: "Vegetables and juice give you vitamins!",
       cn: "蔬菜和果汁给你维生素！", act: "bar:vitamin", hl: ["vitamin", "vegetable", "juice"] },
-    { s: "power", v: "mei",  t: "Energy, protein, vitamins. So that's healthy food!",
+    { s: "power", v: "lisa", t: "Energy, protein, vitamins. So that's healthy food!",
       cn: "能量、蛋白质、维生素。原来这就是健康食物！", act: "bar:all", hl: ["healthy", "energy", "protein", "vitamin"] },
 
     /* ---------- 场景四：多久一次 ---------- */
-    { s: "week", v: "mei",  t: "How often do you eat vegetables?",
+    { s: "week", v: "lisa", t: "How often do you eat vegetables?",
       cn: "你多久吃一次蔬菜？", act: "cal:ask", hl: ["how often", "eat", "vegetable"] },
     { s: "week", v: "robo", t: "Every day! Seven days a week!",
       cn: "每天！一周七天！", act: "cal:7", hl: ["every day", "week"] },
-    { s: "week", v: "mei",  t: "How often do you drink juice?",
+    { s: "week", v: "lisa", t: "How often do you drink juice?",
       cn: "你多久喝一次果汁？", act: "cal:ask", hl: ["how often", "juice"] },
     { s: "week", v: "robo", t: "Two or three times a week.",
       cn: "一周两到三次。", act: "cal:3", hl: ["two or three times a week"] },
@@ -97,7 +97,7 @@
 
     /* ---------- 片尾 ---------- */
     { s: "end", v: "robo", t: "Twenty-one words. All in your head!", cn: "二十一个词，全部装进脑袋！", act: "rain" },
-    { s: "end", v: "mei",  t: "Healthy food, healthy me! Eat well every day!",
+    { s: "end", v: "lisa", t: "Healthy food, healthy me! Eat well every day!",
       cn: "健康食物，健康的我！每天好好吃！", act: "chant", hl: ["healthy", "eat", "every day"] },
     { s: "end", v: "robo", t: "Are you ready? Let's go!", cn: "AI 学习的时代来了。你，准备好了吗？", act: "final" }
   ];
