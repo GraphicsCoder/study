@@ -18,7 +18,8 @@
         （渲染模式只留舞台、铺满窗口；窗口内 800×500 乘 1.6 倍像素比，录出来 1280×800）
      2. 用 CDP 的 Page.startScreencast 拿帧：每帧带一个 epoch 时间戳
      3. 页面播放时在 window.__render.beats 里记下每一拍配音真正响起的 epoch 时刻
-     4. 帧按 25fps 重采样（同一时刻没新帧就重复上一帧），配音按时刻 adelay 后混成一条
+     4. 帧按 25fps 重采样（同一时刻没新帧就重复上一帧）；配音、音效按时刻 adelay 混成一条，
+        背景音乐循环铺底，配音响时侧链压低
      5. ffmpeg 合成：H.264 + AAC，yuv420p，手机都能直接放
 
    帧和配音用的是同一个时钟（epoch 毫秒），所以不需要猜偏移，口型和字幕对得上。
@@ -183,16 +184,38 @@ async function render(variant) {
   const listFile = path.join(tmp, "frames.txt");
   fs.writeFileSync(listFile, lines.join("\n"));
 
-  /* ---------- 音轨：每段配音按真正响起的时刻 adelay，再混到一起 ---------- */
+  /* ---------- 音轨 ----------
+     配音：每段按真正响起的时刻 adelay，混成 [voice]
+     音效：同上，混成 [fx]
+     音乐：从页面里 bgm 响起的时刻开始循环到片尾，配音响的时候用 sidechaincompress 自动压低，
+           最后两秒淡出。页面里是改 volume 做的闪避，录不进来，所以这里重做一遍。 */
+  const rel = b => Math.max(0, Math.round((b.at / 1000 - origin) * 1000));
   const spoken = r.beats.filter(b => b.audio);
+  const sfxs = (r.sounds || []).filter(s => s.kind === "sfx");
+  const bgmEv = (r.sounds || []).find(s => s.kind === "bgm");
   const inputs = [], chain = [];
-  spoken.forEach((b, i) => {
-    inputs.push("-i", path.join(HERE, decodeURIComponent(b.audio)));
-    const ms = Math.max(0, Math.round((b.at / 1000 - origin) * 1000));
-    chain.push(`[${i + 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms}[a${i}]`);
-  });
-  const mix = spoken.map((_, i) => `[a${i}]`).join("") + `amix=inputs=${spoken.length}:normalize=0:dropout_transition=0,apad[aout]`;
-  const filter = chain.concat(mix).join(";");
+  let nIn = 1;
+  const addIn = file => { inputs.push("-i", path.join(HERE, decodeURIComponent(file))); return nIn++; };
+
+  const vLabels = spoken.map((b, i) => { const k = addIn(b.audio); chain.push(`[${k}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${rel(b)}|${rel(b)}[v${i}]`); return `[v${i}]`; });
+  chain.push(`${vLabels.join("")}amix=inputs=${vLabels.length}:normalize=0:dropout_transition=0,apad[voice]`);
+
+  const fxLabels = sfxs.map((s, i) => { const k = addIn(s.file); chain.push(`[${k}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${(s.gain || .5).toFixed(2)},adelay=${rel(s)}|${rel(s)}[f${i}]`); return `[f${i}]`; });
+  let mixIns = "[voice]";
+  if (fxLabels.length) { chain.push(`${fxLabels.join("")}amix=inputs=${fxLabels.length}:normalize=0:dropout_transition=0,apad[fx]`); mixIns += "[fx]"; }
+
+  if (bgmEv) {
+    const k = addIn(bgmEv.file);
+    const start = rel(bgmEv) / 1000, len = Math.max(0, endAt - start);
+    chain.push(`[${k}:a]aresample=48000,aformat=channel_layouts=stereo,aloop=loop=-1:size=2147483647,atrim=0:${len.toFixed(3)},volume=${(bgmEv.gain || .26).toFixed(2)},afade=t=out:st=${Math.max(0, len - 2.2).toFixed(3)}:d=2.2,adelay=${Math.round(start * 1000)}|${Math.round(start * 1000)}[bgraw]`);
+    chain.push(`[voice]asplit[voiceA][voiceB]`);
+    chain.push(`[bgraw][voiceB]sidechaincompress=threshold=0.015:ratio=10:attack=40:release=500:makeup=1[bg]`);
+    mixIns = mixIns.replace("[voice]", "[voiceA]") + "[bg]";
+  }
+  const nIns = (mixIns.match(/\[/g) || []).length;
+  chain.push(`${mixIns}amix=inputs=${nIns}:normalize=0:dropout_transition=0,alimiter=limit=0.95[aout]`);
+  const filter = chain.join(";");
+  console.log(`音轨：${spoken.length} 句配音，${sfxs.length} 个音效${bgmEv ? "，背景音乐从 " + (rel(bgmEv) / 1000).toFixed(1) + "s 起" : ""}`);
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const args = [

@@ -38,6 +38,15 @@ ok("英文台词里确实说到了点亮的词", liar.length === 0, liar.join(" 
 
 /* ---- 结构 ---- */
 ok("每条要么有台词要么是等待", S.BEATS.every(b => (b.t && b.v) || b.wait > 0));
+ok("回顾表正好是 Unit 7 的 " + vocab.size + " 条、不多不少不重复",
+   S.RECAP.length === vocab.size && new Set(S.RECAP).size === vocab.size && S.RECAP.every(w => vocab.has(w)),
+   S.RECAP.filter(w => !vocab.has(w)).join(" "));
+ok("回顾之前故事里就把每个词都点亮过（回顾是复习，不是第一次见）", (() => {
+  const seen = new Set();
+  for (const b of S.BEATS) { if (b.s === "recap") break; (b.hl || []).forEach(w => seen.add(w)); }
+  return [...vocab].every(w => seen.has(w));
+})(), [...vocab].filter(w => { const seen = new Set(); for (const b of S.BEATS) { if (b.s === "recap") break; (b.hl || []).forEach(x => seen.add(x)); } return !seen.has(w); }).join(" "));
+ok("动作串里每一段都是 名字 或 名字:参数", S.BEATS.every(b => !b.act || b.act.split(";").every(a => /^[a-z]+(:[^;]+)?$/.test(a))));
 ok("配音角色都配了声音", S.BEATS.every(b => !b.v || S.VOICES[b.v]));
 const sceneIds = new Set(S.SCENES.map(s => s.id));
 ok("每条的场景都在场景表里", S.BEATS.every(b => sceneIds.has(b.s)));

@@ -117,7 +117,8 @@ async def main_async(clean: bool) -> int:
     print(f"[OK] {MANIFEST.name}")
 
     used = set(manifest.values())
-    stale = [p for p in AUDIO_DIR.glob("*.mp3") if p.name not in used]
+    # bgm / sfx-* 是 生成U7音效.py 合成的，不在配音清单里，别当成旧配音删掉
+    stale = [p for p in AUDIO_DIR.glob("*.mp3") if p.name not in used and not p.name.startswith(("bgm", "sfx-"))]
     if stale:
         if clean:
             for p in stale:
