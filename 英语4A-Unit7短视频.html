@@ -323,7 +323,7 @@
   <button id="btnRestart">↺ 重播</button>
   <div class="sp">速度 <input type="range" id="rate" min="0.7" max="2" step="0.1" value="1"><span id="rateV">1.0×</span></div>
   <label class="tg"><input type="checkbox" id="tgCn" checked> 中文字幕</label>
-  <a class="dl" href="视频/英语4A-Unit7.mp4" download="英语4A Unit 7 Healthy food.mp4">⬇ 下载 mp4</a>
+  <a class="dl" id="dl" href="视频/英语4A-Unit7.mp4" download="英语4A Unit 7 Healthy food.mp4">⬇ 下载 mp4</a>
 </div>
 
 <div class="wall">
@@ -334,14 +334,15 @@
 <p class="tip">
   看完一遍，把「中文字幕」关掉再看一遍，试试只听英文能不能跟上。单词墙上的词点一下能听发音。<br>
   抢答环节先亮图再揭晓，比 Robo 先喊出来才算赢。键盘：空格 播放/暂停，← → 上一句/下一句。<br>
-  「下载 mp4」是同一条片子的视频文件，存到手机里离线也能看、也能转发。iPad 上点开后用分享按钮存到「照片」。
+  「下载 mp4」是同一条片子的视频文件，存到手机里离线也能看、也能转发。iPad 上点开后用分享按钮存到「照片」。<br>
+  下载的版本跟着「中文字幕」勾选走：勾着下载带字幕的，勾掉下载纯英文无字幕的，当听力材料反复放。
 </p>
 
 </div>
 
-<script src="英语4A词库.js?v=202611291348"></script>
-<script src="U7视频脚本.js?v=202611291348"></script>
-<script src="U7视频音频.js?v=202611291348"></script>
+<script src="英语4A词库.js?v=202611292045"></script>
+<script src="U7视频脚本.js?v=202611292045"></script>
+<script src="U7视频音频.js?v=202611292045"></script>
 <script>
 (function () {
   "use strict";
@@ -522,8 +523,18 @@
   var RENDER = /[?&]render=1/.test(location.search);
   if (RENDER) {
     document.body.classList.add("render");
+    if (/[?&]cn=0/.test(location.search)) { $("tgCn").checked = false; document.body.classList.add("nocn"); }
     window.__render = { beats: [], done: 0, start: function () { restart(); } };
   }
+
+  /* 下载按钮跟着字幕开关走：带字幕 / 无字幕是两份预先渲染好的 mp4 */
+  function syncDownload() {
+    var cn = $("tgCn").checked;
+    $("dl").href = cn ? "视频/英语4A-Unit7.mp4" : "视频/英语4A-Unit7-无字幕.mp4";
+    $("dl").download = "英语4A Unit 7 Healthy food" + (cn ? "" : " 无字幕") + ".mp4";
+    $("dl").textContent = cn ? "⬇ 下载 mp4" : "⬇ 下载 mp4（无字幕）";
+  }
+  syncDownload();
   function stamp(i, audio) {
     if (!RENDER) return;
     window.__render.beats.push({ i: i, at: performance.timeOrigin + performance.now(), audio: audio || null });
@@ -601,7 +612,7 @@
   $("btnNext").addEventListener("click", function () { uncover(); if (idx < BEATS.length - 1) { ended = false; playBeat(idx + 1); } });
   $("btnPrev").addEventListener("click", function () { uncover(); ended = false; playBeat(Math.max(0, idx - 1)); });
   $("rate").addEventListener("input", function () { $("rateV").textContent = rate().toFixed(1) + "×"; if (cur) cur.playbackRate = rate(); });
-  $("tgCn").addEventListener("change", function () { document.body.classList.toggle("nocn", !$("tgCn").checked); });
+  $("tgCn").addEventListener("change", function () { document.body.classList.toggle("nocn", !$("tgCn").checked); syncDownload(); });
   document.addEventListener("keydown", function (e) {
     if (e.target.tagName === "INPUT") return;
     if (e.code === "Space") { e.preventDefault(); $("btnPlay").click(); }
@@ -613,6 +624,6 @@
   render(0);
 })();
 </script>
-<script src="检查更新.js?v=202611291348" data-build="202611291348"></script>
+<script src="检查更新.js?v=202611292045" data-build="202611292045"></script>
 </body>
 </html>

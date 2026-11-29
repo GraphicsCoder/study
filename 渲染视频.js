@@ -6,7 +6,11 @@
    机器上要有 Chrome 或 Edge。
 
    用法：
-       node 渲染视频.js 7                  # 渲染 Unit 7 → 视频/英语4A-Unit7.mp4
+       node 渲染视频.js 7                  # 渲染 Unit 7 两个版本：
+                                           #   视频/英语4A-Unit7.mp4         带中文字幕
+                                           #   视频/英语4A-Unit7-无字幕.mp4  纯英文，当听力材料
+       node 渲染视频.js 7 --cn             # 只渲染带字幕那份
+       node 渲染视频.js 7 --nocn           # 只渲染无字幕那份
        node 渲染视频.js 7 --keep           # 保留中间文件（帧 + 音轨），排查用
 
    做法：
@@ -45,8 +49,13 @@ if (!unit) { console.error("用法：node 渲染视频.js <unit号>   例如 nod
 
 const PAGE = `英语4A-Unit${unit}短视频.html`;
 const OUT_DIR = path.join(HERE, "视频");
-const OUT = path.join(OUT_DIR, `英语4A-Unit${unit}.mp4`);
 if (!fs.existsSync(path.join(HERE, PAGE))) { console.error("找不到 " + PAGE); process.exit(2); }
+
+/* 要渲染哪几个版本：默认两个都渲 */
+const VARIANTS = [
+  { cn: true,  out: `英语4A-Unit${unit}.mp4`,        query: "?render=1" },
+  { cn: false, out: `英语4A-Unit${unit}-无字幕.mp4`, query: "?render=1&cn=0" }
+].filter(v => process.argv.includes("--cn") ? v.cn : process.argv.includes("--nocn") ? !v.cn : true);
 
 /* ---------- 找工具 ---------- */
 function requireGlobal(name) {
@@ -101,7 +110,8 @@ function serve() {
   });
 }
 
-(async () => {
+async function render(variant) {
+  const OUT = path.join(OUT_DIR, variant.out);
   const t0 = Date.now();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "u7render-"));
   const frameDir = path.join(tmp, "frames"); fs.mkdirSync(frameDir);
@@ -120,7 +130,7 @@ function serve() {
   page.on("pageerror", e => errs.push(e.message));
   page.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
 
-  await page.goto(base + encodeURIComponent(PAGE) + "?render=1");
+  await page.goto(base + encodeURIComponent(PAGE) + variant.query);
   await page.waitForFunction(() => window.__render);
   await page.waitForTimeout(400);   // 字体、emoji 到位
 
@@ -138,7 +148,7 @@ function serve() {
   await page.waitForTimeout(LEAD * 1000);
 
   const startAt = await page.evaluate(() => { window.__render.start(); return performance.timeOrigin + performance.now(); });
-  process.stdout.write("播放中 ");
+  process.stdout.write((variant.cn ? "带字幕版" : "无字幕版") + " 播放中 ");
   let lastN = -1;
   while (true) {
     await page.waitForTimeout(1000);
@@ -205,4 +215,8 @@ function serve() {
   console.log(`[OK] ${path.relative(HERE, OUT)}  ${mb} MB  ${endAt.toFixed(0)} 秒  用时 ${((Date.now() - t0) / 1000).toFixed(0)} 秒`);
   if (!keep) fs.rmSync(tmp, { recursive: true, force: true });
   else console.log("中间文件在 " + tmp);
+}
+
+(async () => {
+  for (const v of VARIANTS) await render(v);
 })().catch(e => { console.error(e); process.exit(1); });
