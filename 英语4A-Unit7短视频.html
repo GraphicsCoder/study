@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Unit 7 · Healthy food · AI 短视频</title>
+<link rel="icon" href="favicon.svg?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<style>
+  :root{
+    --bg:#0b1020; --ink:#f6f7fb; --muted:#9aa3b8; --line:#232a3f;
+    --brand:#22d3ee; --pink:#f472b6; --lime:#a3e635; --amber:#fbbf24; --violet:#a78bfa;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);line-height:1.5;
+    -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:14px 12px 50px}
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .topbar a{color:var(--muted);text-decoration:none;font-size:13px}
+  .topbar h1{font-size:16px;margin:0;flex:1;font-weight:600}
+  .topbar .ai{font-size:11px;color:#0b1020;background:linear-gradient(90deg,var(--brand),var(--violet));
+    border-radius:99px;padding:2px 9px;font-weight:700;letter-spacing:.5px}
+
+  /* ---------- 舞台 ---------- */
+  .stage{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 0%,#1b2340,#0b1020 70%);
+    border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.45);user-select:none}
+  .scene{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    padding:30px 18px 70px;animation:fadein .5s ease both}
+  .scene.on{display:flex}
+  @keyframes fadein{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+
+  /* 开场遮罩：浏览器要先点一下才给放声音 */
+  .cover{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:12px;background:rgba(11,16,32,.72);backdrop-filter:blur(4px);cursor:pointer}
+  .cover.off{display:none}
+  .cover .big{font-size:74px;line-height:1;filter:drop-shadow(0 8px 24px rgba(34,211,238,.5))}
+  .cover .play{font-size:17px;font-weight:700;background:var(--brand);color:#0b1020;border-radius:99px;padding:10px 26px}
+  .cover .sub{font-size:13px;color:var(--muted)}
+
+  /* 字幕 */
+  .sub-en{position:absolute;left:12px;right:12px;bottom:38px;text-align:center;font-size:clamp(14px,3vw,21px);
+    font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.9);pointer-events:none;z-index:3}
+  .sub-cn{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;font-size:clamp(12px,2.4vw,15px);
+    color:#cbd5e1;text-shadow:0 2px 8px rgba(0,0,0,.9);pointer-events:none;z-index:3}
+  body.nocn .sub-cn{visibility:hidden}
+  .sub-en b{color:var(--amber)}
+  .sub-en .spk{display:inline-block;margin-right:6px}
+
+  /* 场景进度条 */
+  .segs{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:4px;z-index:3}
+  .segs i{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+  .segs i::after{content:"";position:absolute;inset:0;background:var(--brand);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+  .segs i.done::after{transform:scaleX(1)}
+  .segs i.now::after{transform:scaleX(.5);animation:pulse 1s ease-in-out infinite alternate}
+  @keyframes pulse{to{transform:scaleX(.9)}}
+  .scene-name{position:absolute;top:20px;left:14px;font-size:11px;color:var(--muted);z-index:3;letter-spacing:.5px}
+
+  /* ---------- 片头 ---------- */
+  #s-title .robo{font-size:clamp(60px,14vw,110px);line-height:1;animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+  #s-title h2{margin:8px 0 2px;font-size:clamp(22px,5vw,40px);letter-spacing:1px;
+    background:linear-gradient(90deg,var(--brand),var(--pink),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+  #s-title .u{font-size:13px;color:var(--muted);letter-spacing:3px;text-transform:uppercase}
+  #s-title .slogan{margin-top:12px;font-size:clamp(14px,3vw,20px);font-weight:700;padding:6px 18px;border-radius:99px;
+    border:1px solid var(--brand);color:var(--brand);box-shadow:0 0 24px rgba(34,211,238,.35) inset;animation:glow 1.4s ease-in-out infinite alternate}
+  @keyframes glow{to{box-shadow:0 0 40px rgba(34,211,238,.7) inset;transform:scale(1.03)}}
+
+  /* ---------- 视频通话 ---------- */
+  #s-call .phone{width:min(86%,520px);border-radius:22px;background:#111a33;border:2px solid #2b3658;padding:14px 16px 12px;
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+  #s-call .phone.ring{animation:ring .5s ease-in-out 3}
+  @keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+  #s-call .cam{background:#0b1020;border-radius:14px;aspect-ratio:16/11;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(40px,10vw,80px);position:relative;border:2px solid transparent;transition:border-color .2s}
+  #s-call .cam.talk{border-color:var(--lime);box-shadow:0 0 0 4px rgba(163,230,53,.2)}
+  #s-call .cam .nm{position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--muted);background:rgba(0,0,0,.5);border-radius:6px;padding:1px 6px}
+  #s-call .cam .rec{position:absolute;right:8px;top:6px;width:8px;height:8px;border-radius:50%;background:#ef4444;animation:blink 1s steps(2) infinite}
+  @keyframes blink{to{opacity:0}}
+  #s-call .bubble{grid-column:1/-1;min-height:36px;font-size:clamp(13px,2.6vw,17px);background:#1b2544;border-radius:12px;padding:8px 12px;color:#e2e8f0}
+  #s-call .bubble b{color:var(--amber)}
+  #s-call .phone .dial{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:60px;
+    background:rgba(11,16,32,.85);border-radius:20px;z-index:2}
+  #s-call .phone.ring .dial{display:flex}
+
+  /* ---------- AI 菜单 ---------- */
+  #s-menu .tab{width:min(92%,560px);background:#0f172a;border:2px solid #334155;border-radius:18px;padding:12px 14px}
+  #s-menu .hd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--brand);letter-spacing:2px;margin-bottom:10px}
+  #s-menu .hd i{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:blink .8s steps(2) infinite}
+  #s-menu .items{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  #s-menu .it{background:#1e293b;border-radius:12px;padding:8px 4px;text-align:center;opacity:.18;transform:translateY(10px) scale(.9);transition:all .35s cubic-bezier(.2,.9,.3,1.4)}
+  #s-menu .it.on{opacity:1;transform:none;background:#273449;box-shadow:0 0 0 2px var(--lime) inset}
+  #s-menu .it .e{font-size:clamp(26px,6vw,46px);line-height:1.1}
+  #s-menu .it .w{font-size:clamp(11px,2.2vw,14px);font-weight:700;margin-top:4px}
+  #s-menu .it .c{font-size:11px;color:var(--muted)}
+  #s-menu .fav{margin-top:10px;text-align:center;font-size:clamp(13px,2.6vw,17px);color:#e2e8f0;min-height:1.5em}
+  #s-menu .fav b{color:var(--amber)}
+  #s-menu .fav .zap{display:inline-block;animation:zap .4s ease-in-out 4}
+  @keyframes zap{0%,100%{transform:scale(1)}50%{transform:scale(1.5) rotate(10deg)}}
+
+  /* ---------- 能量扫描 ---------- */
+  #s-power .lab{width:min(92%,560px);display:grid;grid-template-columns:1fr 1.3fr;gap:14px;align-items:center}
+  #s-power .plate{position:relative;background:#0f172a;border:2px solid #334155;border-radius:50%;aspect-ratio:1/1;
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:clamp(20px,4.6vw,38px);gap:4px;padding:14px;overflow:hidden}
+  #s-power .plate .beam{position:absolute;left:0;right:0;height:3px;background:var(--brand);box-shadow:0 0 18px 4px var(--brand);top:0;display:none}
+  #s-power .plate.scan .beam{display:block;animation:beam 1.2s linear 2}
+  @keyframes beam{from{top:0}to{top:100%}}
+  #s-power .plate span{transition:transform .3s}
+  #s-power .plate span.hot{transform:scale(1.35);filter:drop-shadow(0 0 10px var(--amber))}
+  #s-power .bars{display:flex;flex-direction:column;gap:10px}
+  #s-power .bar{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;font-size:clamp(12px,2.4vw,15px);opacity:.35;transition:opacity .3s}
+  #s-power .bar.on{opacity:1}
+  #s-power .bar .nm{display:flex;flex-direction:column;min-width:86px}
+  #s-power .bar .nm b{font-size:clamp(13px,2.6vw,17px)}
+  #s-power .bar .nm small{color:var(--muted);font-size:11px}
+  #s-power .track{height:14px;border-radius:99px;background:#1e293b;overflow:hidden}
+  #s-power .track i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  #s-power .bar.on .track i{width:var(--w,88%)}
+  #s-power .b-energy i{background:linear-gradient(90deg,#f59e0b,#fde047)}
+  #s-power .b-protein i{background:linear-gradient(90deg,#60a5fa,#c4b5fd)}
+  #s-power .b-vitamin i{background:linear-gradient(90deg,#34d399,#a3e635)}
+  #s-power .verdict{grid-column:1/-1;text-align:center;font-size:clamp(14px,3vw,20px);font-weight:700;color:var(--lime);min-height:1.4em;opacity:0;transition:opacity .4s}
+  #s-power .verdict.on{opacity:1}
+
+  /* ---------- 多久一次 ---------- */
+  #s-week .q{font-size:clamp(15px,3.2vw,22px);font-weight:700;margin-bottom:12px;min-height:1.4em;text-align:center;color:var(--amber)}
+  #s-week .q b{color:var(--lime)}
+  #s-week .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:min(92%,560px)}
+  #s-week .d{background:#0f172a;border:2px solid #334155;border-radius:12px;padding:6px 2px 8px;text-align:center;transition:all .3s}
+  #s-week .d .n{font-size:11px;color:var(--muted);letter-spacing:1px}
+  #s-week .d .m{font-size:clamp(20px,5vw,36px);line-height:1.2;min-height:1.2em;transform:scale(0);transition:transform .35s cubic-bezier(.2,.9,.3,1.5)}
+  #s-week .d.on .m{transform:scale(1)}
+  #s-week .d.on{border-color:var(--lime)}
+  #s-week .d.tmr{border-color:var(--amber);background:#2a2410;animation:glow2 .8s ease-in-out infinite alternate}
+  @keyframes glow2{to{box-shadow:0 0 18px rgba(251,191,36,.6)}}
+  #s-week .ans{margin-top:12px;font-size:clamp(14px,3vw,20px);font-weight:700;color:var(--lime);min-height:1.4em;text-align:center}
+  #s-week .ans b{color:var(--amber)}
+
+  /* ---------- AI 抢答 ---------- */
+  #s-quiz .card{width:min(52%,260px);aspect-ratio:1/1;border-radius:24px;background:#0f172a;border:3px solid #334155;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;transition:border-color .3s}
+  #s-quiz .card.think{border-color:var(--pink);animation:think 1.6s ease-in-out infinite}
+  @keyframes think{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+  #s-quiz .card.hit{border-color:var(--lime);animation:hit .4s ease-out}
+  @keyframes hit{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+  #s-quiz .card .e{font-size:clamp(56px,14vw,100px);line-height:1}
+  #s-quiz .card .qm{font-size:clamp(26px,6vw,44px);font-weight:900;color:var(--pink)}
+  #s-quiz .card .w{font-size:clamp(16px,3.8vw,26px);font-weight:800;color:var(--lime);display:none;text-align:center;padding:0 8px}
+  #s-quiz .card .c{font-size:13px;color:var(--muted);display:none}
+  #s-quiz .card.hit .qm{display:none}
+  #s-quiz .card.hit .w,#s-quiz .card.hit .c{display:block}
+  #s-quiz .timer{position:absolute;left:12px;right:12px;bottom:10px;height:5px;border-radius:99px;background:#1e293b;overflow:hidden}
+  #s-quiz .timer i{display:block;height:100%;background:var(--pink);width:100%;transform-origin:left}
+  #s-quiz .card.think .timer i{animation:shrink var(--t,1.6s) linear forwards}
+  @keyframes shrink{to{transform:scaleX(0)}}
+  #s-quiz .score{margin-top:10px;font-size:14px;color:var(--muted);letter-spacing:2px}
+  #s-quiz .score b{color:var(--lime)}
+  #s-quiz .crown{font-size:clamp(50px,12vw,90px);display:none;animation:bob 1s ease-in-out infinite}
+  #s-quiz.done .card{display:none}
+  #s-quiz.done .crown{display:block}
+
+  /* ---------- 片尾 ---------- */
+  #s-end{overflow:hidden}
+  #s-end .rain{position:absolute;inset:0;pointer-events:none}
+  #s-end .rain span{position:absolute;top:-40px;font-size:clamp(12px,2.6vw,17px);font-weight:700;
+    animation:fall linear forwards;white-space:nowrap;opacity:.9}
+  @keyframes fall{to{transform:translateY(120vh) rotate(8deg)}}
+  #s-end .chant{font-size:clamp(20px,5vw,38px);font-weight:900;text-align:center;line-height:1.3;
+    background:linear-gradient(90deg,var(--lime),var(--brand));-webkit-background-clip:text;background-clip:text;color:transparent;z-index:1}
+  #s-end .final{display:none;flex-direction:column;align-items:center;gap:8px;z-index:1}
+  #s-end.final .chant{display:none}
+  #s-end.final .final{display:flex}
+  #s-end .final .big{font-size:clamp(26px,6vw,48px);font-weight:900;letter-spacing:2px;text-align:center;
+    background:linear-gradient(90deg,var(--brand),var(--pink),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+  #s-end .final .robo{font-size:clamp(60px,14vw,110px);animation:bob 1.6s ease-in-out infinite}
+  #s-end .final .q{font-size:clamp(14px,3vw,20px);color:#e2e8f0}
+
+  /* ---------- 控制 ---------- */
+  .ctrl{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 10px;flex-wrap:wrap}
+  .ctrl button{border:1px solid var(--line);background:#121a30;color:var(--ink);border-radius:99px;padding:9px 16px;font-size:14px;cursor:pointer}
+  .ctrl button.pri{background:var(--brand);color:#0b1020;font-weight:700;font-size:16px;padding:10px 26px;border-color:transparent}
+  .ctrl button:active{transform:scale(.96)}
+  .ctrl .sp{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+  .ctrl .sp input{width:90px;accent-color:var(--brand)}
+  .ctrl label.tg{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer}
+
+  /* ---------- 单词墙 ---------- */
+  .wall{background:#0f1528;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  .wall h3{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+  .wall h3 b{color:var(--lime)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:13px;border-radius:99px;padding:4px 11px;background:#1a2238;color:#5b657d;border:1px solid transparent;transition:all .3s;cursor:pointer}
+  .chip small{opacity:.8;margin-left:4px;font-size:11px}
+  .chip.lit{color:#e2e8f0;background:#1f2a46;border-color:#334155}
+  .chip.hot{color:#0b1020;background:var(--amber);border-color:var(--amber);transform:scale(1.08);font-weight:700}
+  .chip.hot small{opacity:.85}
+
+  .tip{font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:12px}
+
+  @media (max-width:520px){
+    .wrap{padding:10px 8px 40px}
+    .stage{border-radius:14px}
+    .scene{padding:26px 10px 62px}
+    .ctrl button{padding:8px 13px;font-size:13px}
+    .ctrl button.pri{padding:9px 20px;font-size:15px}
+    #s-menu .items{gap:5px}
+    #s-power .lab{gap:8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="topbar">
+  <a href="index.html">‹ 返回</a>
+  <h1>Unit 7 · Healthy food</h1>
+  <span class="ai">AI 短视频</span>
+</div>
+
+<div class="stage" id="stage">
+  <div class="segs" id="segs"></div>
+  <div class="scene-name" id="sceneName"></div>
+
+  <!-- 片头 -->
+  <section class="scene" id="s-title">
+    <div class="robo">🤖</div>
+    <div class="u">Unit 7</div>
+    <h2>Healthy food</h2>
+    <div class="slogan">AI 学习的时代来了</div>
+  </section>
+
+  <!-- 视频通话 -->
+  <section class="scene" id="s-call">
+    <div class="phone" id="phone">
+      <div class="dial">📱</div>
+      <div class="cam" id="camRobo"><span>🤖</span><span class="nm">Robo</span><span class="rec"></span></div>
+      <div class="cam" id="camMei"><span>👧</span><span class="nm">Mei</span><span class="rec"></span></div>
+      <div class="bubble" id="bubble">…</div>
+    </div>
+  </section>
+
+  <!-- AI 菜单 -->
+  <section class="scene" id="s-menu">
+    <div class="tab">
+      <div class="hd"><i></i>AI MENU · 健康早餐</div>
+      <div class="items" id="menuItems"></div>
+      <div class="fav" id="fav"></div>
+    </div>
+  </section>
+
+  <!-- 能量扫描 -->
+  <section class="scene" id="s-power">
+    <div class="lab">
+      <div class="plate" id="plate">
+        <span class="beam"></span>
+        <span data-k="banana">🍌</span><span data-k="milk">🥛</span><span data-k="soya">🫘</span>
+        <span data-k="veg">🥦</span><span data-k="juice">🧃</span><span data-k="veg2">🥕</span>
+      </div>
+      <div class="bars">
+        <div class="bar b-energy" id="barEnergy"><div class="nm"><b>⚡ energy</b><small>能量</small></div><div class="track"><i style="--w:92%"></i></div></div>
+        <div class="bar b-protein" id="barProtein"><div class="nm"><b>💪 protein</b><small>蛋白质</small></div><div class="track"><i style="--w:84%"></i></div></div>
+        <div class="bar b-vitamin" id="barVitamin"><div class="nm"><b>🌈 vitamin</b><small>维生素</small></div><div class="track"><i style="--w:96%"></i></div></div>
+      </div>
+      <div class="verdict" id="verdict">✅ healthy food · 健康食物</div>
+    </div>
+  </section>
+
+  <!-- 多久一次 -->
+  <section class="scene" id="s-week">
+    <div class="q" id="weekQ">How often…?</div>
+    <div class="cal" id="cal"></div>
+    <div class="ans" id="weekAns"></div>
+  </section>
+
+  <!-- AI 抢答 -->
+  <section class="scene" id="s-quiz">
+    <div class="card" id="qcard">
+      <div class="e" id="qEmoji">🤖</div>
+      <div class="qm">?</div>
+      <div class="w" id="qWord"></div>
+      <div class="c" id="qCn"></div>
+      <div class="timer"><i></i></div>
+    </div>
+    <div class="crown">🏆</div>
+    <div class="score" id="score">SCORE <b>0</b> / 6</div>
+  </section>
+
+  <!-- 片尾 -->
+  <section class="scene" id="s-end">
+    <div class="rain" id="rain"></div>
+    <div class="chant">Healthy food,<br>healthy me!</div>
+    <div class="final">
+      <div class="robo">🤖</div>
+      <div class="big">AI 学习的时代来了</div>
+      <div class="q">你，准备好了吗？</div>
+    </div>
+  </section>
+
+  <div class="sub-en" id="subEn"></div>
+  <div class="sub-cn" id="subCn"></div>
+
+  <div class="cover" id="cover">
+    <div class="big">🤖</div>
+    <div class="play">▶ 开始播放</div>
+    <div class="sub">约 2 分半 · 21 个单词词组 · 有声音</div>
+  </div>
+</div>
+
+<div class="ctrl">
+  <button id="btnPrev" title="上一句">⏮</button>
+  <button id="btnPlay" class="pri">▶ 播放</button>
+  <button id="btnNext" title="下一句">⏭</button>
+  <button id="btnRestart">↺ 重播</button>
+  <div class="sp">速度 <input type="range" id="rate" min="0.7" max="1.3" step="0.1" value="1"><span id="rateV">1.0×</span></div>
+  <label class="tg"><input type="checkbox" id="tgCn" checked> 中文字幕</label>
+</div>
+
+<div class="wall">
+  <h3><span>单词墙 · 点亮一个记一个</span><span><b id="litN">0</b> / <span id="allN">21</span></span></h3>
+  <div class="chips" id="chips"></div>
+</div>
+
+<p class="tip">
+  看完一遍，把「中文字幕」关掉再看一遍，试试只听英文能不能跟上。单词墙上的词点一下能听发音。<br>
+  抢答环节先亮图再揭晓，比 Robo 先喊出来才算赢。键盘：空格 播放/暂停，← → 上一句/下一句。
+</p>
+
+</div>
+
+<script src="英语4A词库.js?v=202611291246"></script>
+<script src="U7视频脚本.js?v=202611291246"></script>
+<script src="U7视频音频.js?v=202611291246"></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.U7脚本, M = window.U7音频 || {}, L = window.词库4A;
+  var BEATS = S.BEATS, SCENES = S.SCENES;
+  var AUDIO_BASE = "音频/u7/";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 单词墙 ---------- */
+  var u7 = L.UNITS.filter(function (u) { return u.u === 7; })[0];
+  var EMOJI = { breakfast:"🍳", menu:"📋", juice:"🧃", milk:"🥛", banana:"🍌", week:"📅", eat:"😋", tomorrow:"☀️",
+    energy:"⚡", protein:"💪", vitamin:"🌈", cry:"😫", healthy:"💚", favourite:"⭐", easy:"👌", vegetable:"🥦",
+    "soya milk":"🫘", "make a video call":"📱", "how often":"❓", "every day":"🔁", "two or three times a week":"✌️" };
+  var chipEl = {};
+  var lit = {};
+  u7.words.forEach(function (w) {
+    var d = document.createElement("span");
+    d.className = "chip"; d.dataset.w = w[0];
+    d.innerHTML = (EMOJI[w[0]] || "•") + " " + w[0] + "<small>" + w[2] + "</small>";
+    d.addEventListener("click", function () { speak(w[0]); });
+    $("chips").appendChild(d); chipEl[w[0]] = d;
+  });
+  $("allN").textContent = u7.words.length;
+
+  function light(words) {
+    Object.keys(chipEl).forEach(function (k) { chipEl[k].classList.remove("hot"); });
+    (words || []).forEach(function (w) {
+      if (!chipEl[w]) return;
+      chipEl[w].classList.add("lit", "hot"); lit[w] = 1;
+    });
+    $("litN").textContent = Object.keys(lit).length;
+  }
+  function relight() { Object.keys(chipEl).forEach(function (k) { chipEl[k].classList.remove("lit", "hot"); }); lit = {}; $("litN").textContent = 0; }
+
+  /* 单词墙点一下听发音：优先用生成好的 word 音频，没有就用浏览器 TTS */
+  function speak(text) {
+    var f = M["word|" + text];
+    if (f) { var a = new Audio(AUDIO_BASE + f); a.play().catch(function () {}); return; }
+    if (!window.speechSynthesis) return;
+    var u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = .85;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+
+  /* ---------- 进度分段 ---------- */
+  SCENES.forEach(function () { $("segs").appendChild(document.createElement("i")); });
+  function showScene(id) {
+    document.querySelectorAll(".scene").forEach(function (s) { s.classList.toggle("on", s.id === "s-" + id); });
+    var k = SCENES.map(function (s) { return s.id; }).indexOf(id);
+    Array.prototype.forEach.call($("segs").childNodes, function (i, n) { i.className = n < k ? "done" : n === k ? "now" : ""; });
+    $("sceneName").textContent = SCENES[k].name;
+  }
+
+  /* ---------- 场景数据 ---------- */
+  var MENU = [["milk","🥛","牛奶"],["soya milk","🫘","豆浆"],["juice","🧃","果汁"],["banana","🍌","香蕉"],["vegetable","🥦","蔬菜"]];
+  MENU.forEach(function (m) {
+    var d = document.createElement("div"); d.className = "it"; d.dataset.w = m[0];
+    d.innerHTML = '<div class="e">' + m[1] + '</div><div class="w">' + m[0] + '</div><div class="c">' + m[2] + '</div>';
+    $("menuItems").appendChild(d);
+  });
+  var DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  DAYS.forEach(function (n) {
+    var d = document.createElement("div"); d.className = "d";
+    d.innerHTML = '<div class="n">' + n + '</div><div class="m"></div>';
+    $("cal").appendChild(d);
+  });
+  var QUIZ = { "🍌":["banana","香蕉"], "🥛":["milk","牛奶"], "🧃":["juice","果汁"], "🥦":["vegetable","蔬菜"], "📋":["menu","菜单"], "📱":["make a video call","进行视频通话"] };
+  var score = 0;
+
+  /* 每个场景进场时先回到初始状态，往回跳着看才不会乱 */
+  function resetScene(id) {
+    if (id === "call") { $("phone").classList.remove("ring"); $("bubble").innerHTML = "…"; $("camRobo").classList.remove("talk"); $("camMei").classList.remove("talk"); }
+    if (id === "menu") { document.querySelectorAll("#s-menu .it").forEach(function (d) { d.classList.remove("on"); }); $("fav").innerHTML = ""; }
+    if (id === "power") { ["barEnergy","barProtein","barVitamin"].forEach(function (b) { $(b).classList.remove("on"); }); $("verdict").classList.remove("on"); $("plate").classList.remove("scan"); hotPlate([]); }
+    if (id === "week") { document.querySelectorAll("#cal .d").forEach(function (d) { d.className = "d"; d.querySelector(".m").textContent = ""; }); $("weekQ").textContent = "How often…?"; $("weekAns").textContent = ""; }
+    if (id === "quiz") { score = 0; $("score").innerHTML = "SCORE <b>0</b> / 6"; $("s-quiz").classList.remove("done"); $("qcard").className = "card"; $("qEmoji").textContent = "🤖"; }
+    if (id === "end") { $("s-end").classList.remove("final"); $("rain").innerHTML = ""; }
+  }
+
+  function hotPlate(keys) {
+    document.querySelectorAll("#plate span[data-k]").forEach(function (s) { s.classList.toggle("hot", keys.indexOf(s.dataset.k) >= 0); });
+  }
+  function markDays(idx, emoji) {
+    document.querySelectorAll("#cal .d").forEach(function (d, i) {
+      var on = idx.indexOf(i) >= 0;
+      d.classList.remove("tmr");
+      d.classList.toggle("on", on); d.querySelector(".m").textContent = on ? emoji : "";
+    });
+  }
+
+  /* ---------- 动作：每一拍屏幕上要做的事 ---------- */
+  function act(b) {
+    var a = (b.act || "").split(":"), kind = a[0], arg = a.slice(1).join(":");
+    if (!kind) return;
+
+    if (kind === "ring") { $("phone").classList.remove("ring"); void $("phone").offsetWidth; $("phone").classList.add("ring"); }
+
+    if (kind === "say") {
+      var html = mark(b.t, b.hl);
+      if (b.s === "call") {
+        $("phone").classList.remove("ring");
+        $("camRobo").classList.toggle("talk", arg === "robo"); $("camMei").classList.toggle("talk", arg === "mei");
+        $("bubble").innerHTML = (arg === "robo" ? "🤖 " : "👧 ") + html;
+      } else if (b.s === "menu") {
+        $("fav").innerHTML = (arg === "robo" ? "🤖 " : "👧 ") + html + (arg === "robo" ? ' <span class="zap">⚡</span>' : "");
+      }
+    }
+
+    if (kind === "menu" && arg !== "open") {
+      var it = document.querySelector('#s-menu .it[data-w="' + arg + '"]'); if (it) it.classList.add("on");
+    }
+
+    if (kind === "scan") { $("plate").classList.remove("scan"); void $("plate").offsetWidth; $("plate").classList.add("scan"); }
+
+    if (kind === "bar") {
+      if (arg === "energy")  { $("barEnergy").classList.add("on");  hotPlate(["banana"]); }
+      if (arg === "protein") { $("barProtein").classList.add("on"); hotPlate(["milk","soya"]); }
+      if (arg === "vitamin") { $("barVitamin").classList.add("on"); hotPlate(["veg","veg2","juice"]); }
+      if (arg === "all") { ["barEnergy","barProtein","barVitamin"].forEach(function (x) { $(x).classList.add("on"); }); hotPlate(["banana","milk","soya","veg","veg2","juice"]); $("verdict").classList.add("on"); }
+    }
+
+    if (kind === "cal") {
+      if (arg === "ask") { $("weekQ").innerHTML = mark(b.t, b.hl); $("weekAns").textContent = ""; markDays([], ""); }
+      if (arg === "7") { markDays([0,1,2,3,4,5,6], "🥦"); $("weekAns").innerHTML = mark(b.t, b.hl); }
+      if (arg === "3") { markDays([0,2,4], "🧃"); $("weekAns").innerHTML = mark(b.t, b.hl); }
+      if (arg === "tomorrow") {
+        $("weekQ").textContent = "Tomorrow ☀️"; markDays([], "");
+        var tm = (new Date()).getDay();                      /* getDay 周日=0；表从 Mon 起，所以「明天」的格子号正好等于 getDay() */
+        var dd = document.querySelectorAll("#cal .d"); dd[tm].classList.add("tmr", "on"); dd[tm].querySelector(".m").textContent = "🍳";
+        $("weekAns").innerHTML = mark(b.t, b.hl);
+      }
+    }
+
+    if (kind === "quiz") {
+      var card = $("qcard");
+      if (arg === "start") { card.className = "card"; $("qEmoji").textContent = "🤖"; }
+      else if (arg === "reveal") { card.classList.remove("think"); card.classList.add("hit"); score++; $("score").innerHTML = "SCORE <b>" + score + "</b> / 6"; }
+      else if (arg === "done") { $("s-quiz").classList.add("done"); }
+      else {
+        var q = QUIZ[arg] || [arg, ""];
+        card.className = "card"; void card.offsetWidth; card.classList.add("think");
+        card.style.setProperty("--t", (b.wait || 1600) / rate() + "ms");
+        $("qEmoji").textContent = arg; $("qWord").textContent = q[0]; $("qCn").textContent = q[1];
+      }
+    }
+
+    if (kind === "rain") {
+      var r = $("rain"); r.innerHTML = "";
+      u7.words.forEach(function (w, i) {
+        var s = document.createElement("span"); s.textContent = w[0];
+        s.style.left = (3 + (i * 37) % 90) + "%"; s.style.animationDuration = (2.6 + (i % 5) * .5) + "s"; s.style.animationDelay = (i * .12) + "s";
+        s.style.color = ["#22d3ee","#f472b6","#a3e635","#fbbf24","#a78bfa"][i % 5];
+        r.appendChild(s);
+      });
+    }
+
+    if (kind === "final") $("s-end").classList.add("final");
+  }
+
+  /* 把台词里点亮的词加粗（允许词尾多个 s：vegetables / vitamins） */
+  function esc(s) { return s.replace(/[&<>]/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]; }); }
+  function mark(text, hl) {
+    var out = esc(text);
+    (hl || []).slice().sort(function (a, b) { return b.length - a.length; }).forEach(function (w) {
+      var re = new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "s?)(?![^<]*>)", "i");
+      out = out.replace(re, "<b>$1</b>");
+    });
+    return out;
+  }
+
+  /* ---------- 播放器 ---------- */
+  var idx = -1, playing = false, timer = null, cur = null, curScene = null, ended = false;
+  var SPEAKER = { robo:"🤖", mei:"👧", cn:"", word:"🔊" };
+
+  function stopCur() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (cur) { cur.onended = null; cur.onerror = null; cur.pause(); cur = null; }
+    if (window.speechSynthesis) speechSynthesis.cancel();
+  }
+
+  function render(i) {
+    var b = BEATS[i];
+    if (b.s !== curScene) {
+      /* 顺着放时前面场景的动作已经做过；跳着看则要把这个场景前面几拍的动作补上 */
+      curScene = b.s; resetScene(b.s); showScene(b.s);
+      for (var k = 0; k < i; k++) if (BEATS[k].s === b.s) act(BEATS[k]);
+    }
+    act(b);
+    if (b.t) {
+      $("subEn").innerHTML = b.v === "cn" ? "" : '<span class="spk">' + SPEAKER[b.v] + "</span>" + mark(b.t, b.hl);
+      $("subCn").textContent = b.v === "cn" ? b.t : (b.cn || "");
+    } else { $("subEn").innerHTML = ""; $("subCn").textContent = ""; }
+    light(b.hl);
+  }
+
+  function playBeat(i) {
+    stopCur();
+    if (i >= BEATS.length) { finish(); return; }
+    idx = i; ended = false; render(i);
+    var b = BEATS[i];
+    if (!playing) return;
+    if (!b.t) { timer = setTimeout(function () { playBeat(i + 1); }, (b.wait || 1200) / rate()); return; }
+    var f = M[S.audioKey(b)];
+    if (f) {
+      cur = new Audio(AUDIO_BASE + f); cur.playbackRate = rate();
+      cur.onended = function () { timer = setTimeout(function () { playBeat(i + 1); }, 350 / rate()); };
+      cur.onerror = function () { fallback(b, i); };
+      cur.play().catch(function () { fallback(b, i); });
+    } else fallback(b, i);
+  }
+
+  /* 音频没拿到（没生成或断网）：浏览器自己念，念不了就按字数等 */
+  function fallback(b, i) {
+    cur = null;
+    if (window.speechSynthesis) {
+      var u = new SpeechSynthesisUtterance(b.t); u.lang = b.v === "cn" ? "zh-CN" : "en-GB"; u.rate = .9 * rate();
+      u.onend = function () { timer = setTimeout(function () { playBeat(i + 1); }, 350); };
+      u.onerror = u.onend;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } else timer = setTimeout(function () { playBeat(i + 1); }, (900 + b.t.length * 70) / rate());
+  }
+
+  function rate() { return parseFloat($("rate").value) || 1; }
+
+  function finish() { playing = false; ended = true; idx = BEATS.length - 1; $("btnPlay").textContent = "↺ 再看一遍"; }
+
+  function restart() { stopCur(); idx = -1; curScene = null; ended = false; relight(); playing = true; $("btnPlay").textContent = "⏸ 暂停"; playBeat(0); }
+
+  function togglePlay() {
+    if (ended) { restart(); return; }
+    if (playing) { playing = false; stopCur(); $("btnPlay").textContent = "▶ 播放"; return; }
+    playing = true; $("btnPlay").textContent = "⏸ 暂停"; playBeat(idx < 0 ? 0 : idx);
+  }
+
+  function uncover() { $("cover").classList.add("off"); }
+
+  $("cover").addEventListener("click", function () { uncover(); restart(); });
+  $("btnPlay").addEventListener("click", function () { uncover(); togglePlay(); });
+  $("btnRestart").addEventListener("click", function () { uncover(); restart(); });
+  $("btnNext").addEventListener("click", function () { uncover(); if (idx < BEATS.length - 1) { ended = false; playBeat(idx + 1); } });
+  $("btnPrev").addEventListener("click", function () { uncover(); ended = false; playBeat(Math.max(0, idx - 1)); });
+  $("rate").addEventListener("input", function () { $("rateV").textContent = rate().toFixed(1) + "×"; if (cur) cur.playbackRate = rate(); });
+  $("tgCn").addEventListener("change", function () { document.body.classList.toggle("nocn", !$("tgCn").checked); });
+  document.addEventListener("keydown", function (e) {
+    if (e.target.tagName === "INPUT") return;
+    if (e.code === "Space") { e.preventDefault(); $("btnPlay").click(); }
+    if (e.code === "ArrowRight") $("btnNext").click();
+    if (e.code === "ArrowLeft") $("btnPrev").click();
+  });
+
+  /* 初始画面：停在片头 */
+  render(0);
+})();
+</script>
+<script src="检查更新.js?v=202611291246" data-build="202611291246"></script>
+</body>
+</html>

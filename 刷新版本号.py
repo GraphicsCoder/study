@@ -20,7 +20,7 @@ try:
 except Exception:
     pass
 
-PATTERN = re.compile(r'src="(同步|接答案逻辑|搬家逻辑|词汇逻辑|英语4A词库)\.js(?:\?v=\d+)?"')
+PATTERN = re.compile(r'src="(同步|接答案逻辑|搬家逻辑|词汇逻辑|英语4A词库|U7视频脚本|U7视频音频)\.js(?:\?v=\d+)?"')
 
 # 「添加到主屏幕」之后 iOS 会死抱着缓存里的 HTML 不放，光给脚本加 ?v= 没用。
 # 所以每个页面都挂一个 检查更新.js，并把本次版本号写在它的 data-build 上；
