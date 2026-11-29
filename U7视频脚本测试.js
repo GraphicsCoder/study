@@ -25,10 +25,10 @@ S.BEATS.forEach(b => (b.hl || []).forEach(w => lit.add(w)));
 const missing = [...vocab].filter(w => !lit.has(w));
 ok("Unit 7 的 " + vocab.size + " 条全都点亮过", missing.length === 0, "漏了：" + missing.join("，"));
 
-/* ---- 点亮的词真的出现在台词里（中文旁白除外，旁白点亮是为了提前亮牌） ---- */
+/* ---- 点亮的词真的出现在台词里 ---- */
 const liar = [];
 S.BEATS.forEach((b, i) => {
-  if (!b.t || b.v === "cn") return;
+  if (!b.t) return;
   (b.hl || []).forEach(w => {
     const stem = w.replace(/s$/, "");
     if (!b.t.toLowerCase().includes(stem.toLowerCase())) liar.push(i + ":" + w);
@@ -46,7 +46,10 @@ ok("场景按脚本顺序出现、不回头", (() => {
   let last = -1;
   return S.BEATS.every(b => { const k = order.indexOf(b.s); if (k < last) return false; last = k; return true; });
 })());
-ok("开头和结尾都喊了 AI 学习的时代", S.BEATS[0].t.includes("AI 学习的时代") && S.BEATS[S.BEATS.length - 1].t.includes("AI 学习的时代"));
+ok("配音全是英文，没有中文旁白", S.BEATS.every(b => !b.t || !/[一-龥]/.test(b.t)),
+   S.BEATS.filter(b => b.t && /[一-龥]/.test(b.t)).map(b => b.t.slice(0, 12)).join(" / "));
+ok("每句英文台词都配了中文字幕", S.BEATS.every(b => !b.t || b.v === "word" || b.cn));
+ok("结尾那一拍打出口号大字", S.BEATS[S.BEATS.length - 1].act === "final");
 ok("音频键不会撞车（同角色同句子才共用）", (() => {
   const m = new Map();
   return S.BEATS.filter(b => b.t).every(b => { const k = S.audioKey(b); if (m.has(k) && m.get(k) !== b.v) return false; m.set(k, b.v); return true; });

@@ -183,7 +183,7 @@
   .ctrl button.pri{background:var(--brand);color:#0b1020;font-weight:700;font-size:16px;padding:10px 26px;border-color:transparent}
   .ctrl button:active{transform:scale(.96)}
   .ctrl .sp{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-  .ctrl .sp input{width:90px;accent-color:var(--brand)}
+  .ctrl .sp input{width:110px;accent-color:var(--brand)}
   .ctrl label.tg{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer}
 
   /* ---------- 单词墙 ---------- */
@@ -304,7 +304,7 @@
   <div class="cover" id="cover">
     <div class="big">🤖</div>
     <div class="play">▶ 开始播放</div>
-    <div class="sub">约 2 分半 · 21 个单词词组 · 有声音</div>
+    <div class="sub">约 2 分半 · 21 个单词词组 · 全英文配音</div>
   </div>
 </div>
 
@@ -313,7 +313,7 @@
   <button id="btnPlay" class="pri">▶ 播放</button>
   <button id="btnNext" title="下一句">⏭</button>
   <button id="btnRestart">↺ 重播</button>
-  <div class="sp">速度 <input type="range" id="rate" min="0.7" max="1.3" step="0.1" value="1"><span id="rateV">1.0×</span></div>
+  <div class="sp">速度 <input type="range" id="rate" min="0.7" max="2" step="0.1" value="1"><span id="rateV">1.0×</span></div>
   <label class="tg"><input type="checkbox" id="tgCn" checked> 中文字幕</label>
 </div>
 
@@ -329,9 +329,9 @@
 
 </div>
 
-<script src="英语4A词库.js?v=202611291246"></script>
-<script src="U7视频脚本.js?v=202611291246"></script>
-<script src="U7视频音频.js?v=202611291246"></script>
+<script src="英语4A词库.js?v=202611291309"></script>
+<script src="U7视频脚本.js?v=202611291309"></script>
+<script src="U7视频音频.js?v=202611291309"></script>
 <script>
 (function () {
   "use strict";
@@ -504,7 +504,7 @@
 
   /* ---------- 播放器 ---------- */
   var idx = -1, playing = false, timer = null, cur = null, curScene = null, ended = false;
-  var SPEAKER = { robo:"🤖", mei:"👧", cn:"", word:"🔊" };
+  var SPEAKER = { robo:"🤖", mei:"👧", word:"🔊" };
 
   function stopCur() {
     if (timer) { clearTimeout(timer); timer = null; }
@@ -521,8 +521,8 @@
     }
     act(b);
     if (b.t) {
-      $("subEn").innerHTML = b.v === "cn" ? "" : '<span class="spk">' + SPEAKER[b.v] + "</span>" + mark(b.t, b.hl);
-      $("subCn").textContent = b.v === "cn" ? b.t : (b.cn || "");
+      $("subEn").innerHTML = '<span class="spk">' + SPEAKER[b.v] + "</span>" + mark(b.t, b.hl);
+      $("subCn").textContent = b.cn || "";
     } else { $("subEn").innerHTML = ""; $("subCn").textContent = ""; }
     light(b.hl);
   }
@@ -547,7 +547,7 @@
   function fallback(b, i) {
     cur = null;
     if (window.speechSynthesis) {
-      var u = new SpeechSynthesisUtterance(b.t); u.lang = b.v === "cn" ? "zh-CN" : "en-GB"; u.rate = .9 * rate();
+      var u = new SpeechSynthesisUtterance(b.t); u.lang = "en-GB"; u.rate = .9 * rate();
       u.onend = function () { timer = setTimeout(function () { playBeat(i + 1); }, 350); };
       u.onerror = u.onend;
       speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -586,6 +586,6 @@
   render(0);
 })();
 </script>
-<script src="检查更新.js?v=202611291246" data-build="202611291246"></script>
+<script src="检查更新.js?v=202611291309" data-build="202611291309"></script>
 </body>
 </html>
