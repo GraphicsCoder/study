@@ -1,4 +1,5 @@
-/* 把一条 AI 短视频页面渲染成 mp4，页面上的「下载 mp4」按钮指向它。
+/* 把一条 AI 短视频页面渲染成 mp4。mp4 不入库，渲染完用 node 发布视频.js {u} 传到
+   GitHub Releases，页面上的「下载 mp4」按钮指向那边。
 
    准备（只做一次）：
        npm i -g playwright-core

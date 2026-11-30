@@ -371,9 +371,11 @@
       setPlaying(true); $("btnPlay").textContent = "⏸ 暂停"; if (bgmWanted) bgmStart(); playBeat(idx < 0 ? 0 : idx);
     }
     function uncover() { $("startcover").classList.add("off"); }
+    /* mp4 放在 GitHub Releases（见 发布视频.js），不在仓库里：地址固定，重渲后覆盖上传就行 */
+    var DL_BASE = "https://github.com/GraphicsCoder/study/releases/download/videos/";
     function syncDownload() {
-      var cn = $("tgCn").checked, base = "视频/英语4A-Unit" + cfg.unit;
-      $("dl").href = cn ? base + ".mp4" : base + "-无字幕.mp4";
+      var cn = $("tgCn").checked, base = DL_BASE + "en4a-u" + cfg.unit;
+      $("dl").href = cn ? base + ".mp4" : base + "-nosub.mp4";
       $("dl").download = cfg.title + (cn ? "" : " 无字幕") + ".mp4";
       $("dl").textContent = cn ? "⬇ 下载 mp4" : "⬇ 下载 mp4（无字幕）";
     }

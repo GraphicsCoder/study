@@ -11,7 +11,7 @@
 - `检查更新.js` 页面自动更新检查，配合 `版本.txt` 和 `刷新版本号.py` 用。
 - `英语4A词库.js` 4A 预习单十个单元的词，英语练习、词汇闯关、短视频都从这儿取词。
 - `XX逻辑.js` + `XX测试.js` 成对出现：可测的纯逻辑抽出来，页面只管 DOM。
-- AI 短视频：`英语4A短视频.html` 总页，`英语4A-Unit{n}短视频.html` 每单元一页，`U{n}视频脚本.js` 分镜，`U{n}视频音频.js` 配音清单（自动生成，别手改），`视频播放器.js/.css` 共用播放器，`音频/u{n}/` 配音 mp3，`音频/sfx/` 全单元共用的音乐音效，`视频/` 渲染出来的 mp4。
+- AI 短视频：`英语4A短视频.html` 总页，`英语4A-Unit{n}短视频.html` 每单元一页，`U{n}视频脚本.js` 分镜，`U{n}视频音频.js` 配音清单（自动生成，别手改），`视频播放器.js/.css` 共用播放器，`音频/u{n}/` 配音 mp3，`音频/sfx/` 全单元共用的音乐音效，`视频/` 渲染出来的 mp4（只留本地，不入库，`发布视频.js` 传到 GitHub Releases 的 `videos` 这个 release 下，下载按钮指向那里）。
 - `_tts/` 临时文件和抽帧图，不入库。
 
 ## 发布流程
@@ -32,7 +32,8 @@
 4. 写 `英语4A-Unit{n}短视频.html`：只写这单元自己的布景和动作，其余交给 `视频播放器.init`。
 5. `node 视频脚本测试.js` 查词表、结构、配音是否齐全。
 6. `node 渲染视频.js {n}` 出两条 mp4（带字幕 / 无字幕），约 4 分钟一条；再 `node 抽帧核对.js {n}` 抽几帧看画面。
-7. `英语4A短视频.html` 的 READY 表加一行，主页文案里的「已有 Unit …」顺手改。
+7. `node 发布视频.js {n}` 把两条 mp4 传到 GitHub Releases（要先 `gh auth login -h github.com`）。mp4 不进 git。
+8. `英语4A短视频.html` 的 READY 表加一行，主页文案里的「已有 Unit …」顺手改。
 
 渲染依赖：`npm i -g playwright-core`，`winget install Gyan.FFmpeg`，机器上有 Chrome 或 Edge。
 
