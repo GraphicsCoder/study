@@ -177,6 +177,11 @@ async function render(variant) {
   console.log(`\n收到 ${frames.length} 帧，${r.beats.length} 拍，页面报错 ${errs.length} 条`);
   if (errs.length) errs.forEach(e => console.log("  ! " + e));
   if (frames.length < 50) { console.error("帧太少，录屏没跑起来"); process.exit(1); }
+  /* 哪句台词没生成 mp3，页面会悄悄退回系统 TTS，无头浏览器里就是没声——录到的配音数会比脚本少 */
+  if (r.expect && r.beats.length !== r.expect) {
+    console.error(`脚本里有 ${r.expect} 句台词，只录到 ${r.beats.length} 句配音。多半是改了台词没重新生成 mp3：python 生成视频音频.py ${unit}`);
+    process.exit(1);
+  }
 
   /* ---------- 时间轴：以 LEAD 之前那一刻为 0 ---------- */
   const origin = startAt / 1000 - LEAD;                 // 秒 epoch

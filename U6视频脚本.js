@@ -114,7 +114,7 @@
     { s: "recap", v: "robo", t: "Seventeen words! You remember them all!",
       cn: "十七个词！你全都记住了！", act: "recap:done;sfx:tada" },
     { s: "end", v: "robo", t: "Autumn is golden. See you next time!",
-      cn: "AI 学习的时代来了。你，准备好了吗？", act: "final" }
+      cn: "秋天是金色的。下次见！", act: "final" }
   );
 
   var SCENES = [

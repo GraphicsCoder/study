@@ -126,7 +126,7 @@
     if (RENDER) {
       document.body.classList.add("render");
       if (/[?&]cn=0/.test(location.search)) { $("tgCn").checked = false; document.body.classList.add("nocn"); }
-      root.__render = { beats: [], sounds: [], done: 0, start: function () { restart(); } };
+      root.__render = { beats: [], sounds: [], done: 0, expect: BEATS.filter(function (b) { return b.t; }).length, start: function () { restart(); } };
     }
     function now() { return performance.timeOrigin + performance.now(); }
     function stampVoice(i, file) { if (RENDER) root.__render.beats.push({ i: i, at: now(), audio: file }); }
@@ -298,6 +298,8 @@
 
     /* ---------- 播放器 ---------- */
     var idx = -1, playing = false, timer = null, cur = null, curScene = null, ended = false, lastRendered = -1;
+    /* body 上挂 playing：检查更新.js 看到它就不会在放到一半时把页面刷掉 */
+    function setPlaying(v) { playing = v; document.body.classList.toggle("playing", v); }
     var SPEAKER = { robo:"🤖", lisa:"👧", boy:"👦", girl:"👧", word:"🔊" };
 
     function stopCur() {
@@ -353,7 +355,7 @@
     }
     function rate() { return parseFloat($("rate").value) || 1; }
     function finish() {
-      playing = false; ended = true; idx = BEATS.length - 1; $("btnPlay").textContent = "↺ 再看一遍";
+      setPlaying(false); ended = true; idx = BEATS.length - 1; $("btnPlay").textContent = "↺ 再看一遍";
       if (bgm && !bgm.paused) { bgmFade = setInterval(function () { if (!bgm || bgm.volume <= .02) { clearInterval(bgmFade); bgmFade = null; bgm && bgm.pause(); return; } bgm.volume = Math.max(0, bgm.volume - .02); }, 120); }
       if (RENDER) root.__render.done = now();
     }
@@ -361,12 +363,12 @@
     function restart() {
       stopCur(); bgmStop();
       quiet = true; resetWorld(); quiet = false;
-      idx = -1; lastRendered = -1; curScene = null; ended = false; relight(); playing = true; $("btnPlay").textContent = "⏸ 暂停"; playBeat(0);
+      idx = -1; lastRendered = -1; curScene = null; ended = false; relight(); setPlaying(true); $("btnPlay").textContent = "⏸ 暂停"; playBeat(0);
     }
     function togglePlay() {
       if (ended) { restart(); return; }
-      if (playing) { playing = false; stopCur(); if (bgm) bgm.pause(); $("btnPlay").textContent = "▶ 播放"; return; }
-      playing = true; $("btnPlay").textContent = "⏸ 暂停"; if (bgmWanted) bgmStart(); playBeat(idx < 0 ? 0 : idx);
+      if (playing) { setPlaying(false); stopCur(); if (bgm) bgm.pause(); $("btnPlay").textContent = "▶ 播放"; return; }
+      setPlaying(true); $("btnPlay").textContent = "⏸ 暂停"; if (bgmWanted) bgmStart(); playBeat(idx < 0 ? 0 : idx);
     }
     function uncover() { $("startcover").classList.add("off"); }
     function syncDownload() {

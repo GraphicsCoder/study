@@ -160,7 +160,7 @@
 
     /* ---------- 片尾 ---------- */
     { s: "end", v: "robo", t: "Are you ready for tomorrow? Let's go!",
-      cn: "AI 学习的时代来了。你，准备好了吗？", act: "final" }
+      cn: "准备好迎接明天了吗？出发！", act: "final" }
   );
 
   /* 页面顺序和中文名，播放器顶上的进度分段用 */

@@ -3,6 +3,7 @@
    目录里有几个 U{n}视频脚本.js 就测几个。 */
 "use strict";
 const fs = require("fs");
+const path = require("path");
 const L = require("./英语4A词库.js");
 
 let pass = 0, fail = 0;
@@ -22,12 +23,12 @@ const unit = L.UNITS.find(x => x.u === u);
 ok("脚本里的 unit 号跟文件名一致", S.unit === u, "S.unit=" + S.unit);
 const vocab = new Set(unit.words.map(w => w[0]));
 
-/* ---- 点亮的词都在 Unit 7 里 ---- */
+/* ---- 点亮的词都在本单元里 ---- */
 const strangers = [];
 S.BEATS.forEach((b, i) => (b.hl || []).forEach(w => { if (!vocab.has(w)) strangers.push(i + ":" + w); }));
 ok("点亮的词全是本单元原词", strangers.length === 0, strangers.join(" "));
 
-/* ---- Unit 7 的词一条不漏 ---- */
+/* ---- 本单元的词一条不漏 ---- */
 const lit = new Set();
 S.BEATS.forEach(b => (b.hl || []).forEach(w => lit.add(w)));
 const missing = [...vocab].filter(w => !lit.has(w));
@@ -71,6 +72,18 @@ ok("音频键不会撞车（同角色同句子才共用）", (() => {
   const m = new Map();
   return S.BEATS.filter(b => b.t).every(b => { const k = S.audioKey(b); if (m.has(k) && m.get(k) !== b.v) return false; m.set(k, b.v); return true; });
 })());
+
+/* ---- 配音齐不齐：改了台词忘了跑生成脚本，页面会悄悄退回系统 TTS，渲染出来那句就没声 ---- */
+const manifestFile = path.join(__dirname, `U${u}视频音频.js`);
+ok("有配音清单 U" + u + "视频音频.js", fs.existsSync(manifestFile), "python 生成视频音频.py " + u);
+if (fs.existsSync(manifestFile)) {
+  const M = require(manifestFile);
+  const spoken = S.BEATS.filter(b => b.t);
+  const noAudio = spoken.filter(b => !M[S.audioKey(b)]).map(b => b.v + ": " + b.t.slice(0, 40));
+  ok("每句台词都在配音清单里", noAudio.length === 0, "缺 " + noAudio.length + " 句，跑 python 生成视频音频.py " + u + "\n      " + noAudio.join("\n      "));
+  const lost = [...new Set(spoken.map(b => M[S.audioKey(b)]).filter(Boolean))].filter(f => !fs.existsSync(path.join(__dirname, "音频", "u" + u, f)));
+  ok("清单里的 mp3 文件都在 音频/u" + u + "/", lost.length === 0, lost.join(" "));
+}
 
 }
 
