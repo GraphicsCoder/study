@@ -1,7 +1,8 @@
-/* 分镜脚本体检：词必须全是预习单 Unit 7 的原词，而且 21 条一条都不能漏——
-   视频的卖点就是「把这一单元的词全编进去」，漏一条就是白做。 */
+/* 分镜脚本体检：词必须全是预习单这一单元的原词，而且一条都不能漏——
+   视频的卖点就是「把这一单元的词全编进去」，漏一条就是白做。
+   目录里有几个 U{n}视频脚本.js 就测几个。 */
 "use strict";
-const S = require("./U7视频脚本.js");
+const fs = require("fs");
 const L = require("./英语4A词库.js");
 
 let pass = 0, fail = 0;
@@ -11,19 +12,26 @@ function ok(name, cond, extra) {
   console.log("✗ " + name + (extra ? "  → " + extra : ""));
 }
 
-const u7 = L.UNITS.find(u => u.u === 7);
-const vocab = new Set(u7.words.map(w => w[0]));
+const units = fs.readdirSync(__dirname).map(f => f.match(/^U(\d+)视频脚本\.js$/)).filter(Boolean).map(m => +m[1]).sort((a, b) => a - b);
+ok("至少有一个单元的脚本", units.length > 0);
+
+for (const u of units) {
+console.log(`— Unit ${u} —`);
+const S = require(`./U${u}视频脚本.js`);
+const unit = L.UNITS.find(x => x.u === u);
+ok("脚本里的 unit 号跟文件名一致", S.unit === u, "S.unit=" + S.unit);
+const vocab = new Set(unit.words.map(w => w[0]));
 
 /* ---- 点亮的词都在 Unit 7 里 ---- */
 const strangers = [];
 S.BEATS.forEach((b, i) => (b.hl || []).forEach(w => { if (!vocab.has(w)) strangers.push(i + ":" + w); }));
-ok("点亮的词全是 Unit 7 原词", strangers.length === 0, strangers.join(" "));
+ok("点亮的词全是本单元原词", strangers.length === 0, strangers.join(" "));
 
 /* ---- Unit 7 的词一条不漏 ---- */
 const lit = new Set();
 S.BEATS.forEach(b => (b.hl || []).forEach(w => lit.add(w)));
 const missing = [...vocab].filter(w => !lit.has(w));
-ok("Unit 7 的 " + vocab.size + " 条全都点亮过", missing.length === 0, "漏了：" + missing.join("，"));
+ok("本单元 " + vocab.size + " 条全都点亮过", missing.length === 0, "漏了：" + missing.join("，"));
 
 /* ---- 点亮的词真的出现在台词里 ---- */
 const liar = [];
@@ -38,7 +46,7 @@ ok("英文台词里确实说到了点亮的词", liar.length === 0, liar.join(" 
 
 /* ---- 结构 ---- */
 ok("每条要么有台词要么是等待", S.BEATS.every(b => (b.t && b.v) || b.wait > 0));
-ok("回顾表正好是 Unit 7 的 " + vocab.size + " 条、不多不少不重复",
+ok("回顾表正好是本单元 " + vocab.size + " 条、不多不少不重复",
    S.RECAP.length === vocab.size && new Set(S.RECAP).size === vocab.size && S.RECAP.every(w => vocab.has(w)),
    S.RECAP.filter(w => !vocab.has(w)).join(" "));
 ok("回顾之前故事里就把每个词都点亮过（回顾是复习，不是第一次见）", (() => {
@@ -63,6 +71,8 @@ ok("音频键不会撞车（同角色同句子才共用）", (() => {
   const m = new Map();
   return S.BEATS.filter(b => b.t).every(b => { const k = S.audioKey(b); if (m.has(k) && m.get(k) !== b.v) return false; m.set(k, b.v); return true; });
 })());
+
+}
 
 console.log(`\n${pass} 通过，${fail} 失败`);
 process.exit(fail ? 1 : 0);

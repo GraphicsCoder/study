@@ -2,7 +2,11 @@
 """给 AI 短视频合成背景音乐和音效，不用任何外部素材。
 
 用法：
-    python 生成U7音效.py            # 写到 音频/u7/ 下：bgm.mp3 + sfx-*.mp3
+    python 生成音效.py            # 写到 音频/sfx/ 下：bgm-*.mp3 + sfx-*.mp3
+
+所有单元共用这一套。背景音乐每个单元挑一首：
+    bgm-mission   轻快 4 和弦拨弦（C-G-Am-F），110 BPM，Unit 7 用
+    bgm-autumn    三拍子的秋天小调（Am-F-C-G），柔一点，Unit 6 用
 
 全部用 numpy 现算：正弦、三角波、噪声，加上包络。目标不是好听到可以发专辑，
 而是「有音乐感、不吵、配音一响就退到后面」。机器上有 ffmpeg 就压成 mp3，
@@ -10,6 +14,11 @@
 
 音效名和页面里 sfx:xxx 的参数一一对应：
     ding     单词卡弹出
+    rustle   树叶沙沙
+    bird     鸟叫
+    squeak   松鼠吱吱
+    bonk     苹果落地
+    sparkle  金叶子闪光
     pop      食物 / 菜单项跳出来
     whoosh   翻页
     sad      Lisa 跑不动（下行三音）
@@ -32,7 +41,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "音频" / "u7"
+OUT = HERE / "音频" / "sfx"
 SR = 44100
 
 try:
@@ -168,6 +177,34 @@ def bgm():
     return norm(buf, 0.7)
 
 
+def bgm_autumn():
+    """三拍子的秋天小调：Am - F - C - G，每和弦一小节三拍，96 BPM，共 8 小节约 15 秒。
+    拨弦走琶音，低音每小节一下，第二三拍轻轻点两下三角波和弦，像风吹树叶。"""
+    bpm = 96
+    beat = 60 / bpm
+    bars = 8
+    total = bars * 3 * beat
+    buf = np.zeros(int(SR * total) + SR)
+    chords = [("A", ["A", "C", "E"]), ("F", ["F", "A", "C"]), ("C", ["C", "E", "G"]), ("G", ["G", "B", "D"])]
+    for bar in range(bars):
+        root, notes = chords[bar % 4]
+        bar_at = bar * 3 * beat
+        place(buf, tone(f(root, 2), beat * 2.8, "tri", 0.02, 0.2, 0.5, 0.4), bar_at, 0.32)
+        seq = [0, 1, 2, 0, 1, 2] if bar % 2 == 0 else [2, 1, 0, 2, 1, 0]
+        for k, idx in enumerate(seq):
+            place(buf, tone(f(notes[idx], 5), beat * 0.95, "pluck"), bar_at + k * beat / 2, 0.2)
+        for k in (1, 2):
+            for nm in notes:
+                place(buf, tone(f(nm, 4), beat * 0.6, "tri", 0.03, 0.1, 0.4, 0.2), bar_at + k * beat, 0.05)
+        if bar % 2 == 1:
+            place(buf, tone(f(notes[2], 6), beat * 1.5, "bell"), bar_at + 2 * beat, 0.07)
+    buf = buf[: int(SR * total)]
+    fade = int(SR * 0.04)
+    buf[:fade] *= np.linspace(0, 1, fade)
+    buf[-fade:] *= np.linspace(1, 0, fade)
+    return norm(buf, 0.65)
+
+
 # ====================== 音效 ======================
 
 def sfx_ding():
@@ -266,6 +303,53 @@ def sfx_cheer():
     return norm(hp * mod * env(len(t), 0.2, 0.3, 0.8, 0.8), 0.6)
 
 
+def sfx_rustle():
+    """树叶沙沙：低通噪声慢慢起伏"""
+    n = noise(1.6)
+    lp = lowpass(n, 2500)
+    t = t_(1.6)
+    mod = 0.5 + 0.5 * np.sin(2 * np.pi * 2.3 * t) * np.sin(2 * np.pi * 0.9 * t + 1)
+    return norm(lp * mod * env(len(t), 0.2, 0.3, 0.7, 0.6), 0.5)
+
+
+def sfx_bird():
+    """鸟叫：三声快速上滑的正弦"""
+    buf = np.zeros(int(SR * 0.9))
+    for at in (0.0, 0.32, 0.6):
+        t = t_(0.18)
+        freq = 1800 + 1400 * (t / 0.18) ** 0.6
+        w = np.sin(2 * np.pi * np.cumsum(freq) / SR) * env(len(t), 0.01, 0.04, 0.7, 0.08)
+        place(buf, w, at, 0.5)
+    return norm(buf, 0.6)
+
+
+def sfx_squeak():
+    """松鼠吱吱：高频颤音两下"""
+    buf = np.zeros(int(SR * 0.6))
+    for at in (0.0, 0.25):
+        t = t_(0.16)
+        w = np.sin(2 * np.pi * 2600 * t + 6 * np.sin(2 * np.pi * 40 * t)) * env(len(t), 0.005, 0.03, 0.6, 0.06)
+        place(buf, w, at, 0.5)
+    return norm(buf, 0.55)
+
+
+def sfx_bonk():
+    """苹果落地：低频咚 + 一点噪声"""
+    t = t_(0.35)
+    freq = 160 * np.exp(-t * 8) + 60
+    w = np.sin(2 * np.pi * np.cumsum(freq) / SR) * env(len(t), 0.002, 0.05, 0.3, 0.2)
+    thud = lowpass(noise(0.35), 600) * env(len(t), 0.001, 0.02, 0.1, 0.1)
+    return norm(w + 0.5 * thud, 0.8)
+
+
+def sfx_sparkle():
+    """金叶子闪光：一串快速上行的铃音"""
+    buf = np.zeros(int(SR * 1.6))
+    for k, (nm, o) in enumerate([("C", 6), ("E", 6), ("G", 6), ("C", 7), ("E", 7)]):
+        place(buf, tone(f(nm, o), 0.9, "bell"), k * 0.09, 0.45)
+    return norm(buf, 0.7)
+
+
 # ====================== 写文件 ======================
 
 def write_wav(path: Path, data):
@@ -303,11 +387,13 @@ def save(name, data, ff):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     ff = find_ffmpeg()
-    save("bgm", bgm(), ff)
+    save("bgm-mission", bgm(), ff)
+    save("bgm-autumn", bgm_autumn(), ff)
     for name, fn in [
         ("ding", sfx_ding), ("pop", sfx_pop), ("whoosh", sfx_whoosh), ("sad", sfx_sad),
         ("whistle", sfx_whistle), ("tada", sfx_tada), ("eat", sfx_eat), ("ring", sfx_ring),
         ("scan", sfx_scan), ("rise", sfx_rise), ("cheer", sfx_cheer),
+        ("rustle", sfx_rustle), ("bird", sfx_bird), ("squeak", sfx_squeak), ("bonk", sfx_bonk), ("sparkle", sfx_sparkle),
     ]:
         save("sfx-" + name, fn(), ff)
 

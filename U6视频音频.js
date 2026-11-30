@@ -1,0 +1,53 @@
+/* 由 生成视频音频.py 6 自动写出，别手改。音频键 → 音频/u6/ 下的文件名 */
+(function (root) {
+  "use strict";
+  var M = {
+    "robo|Hi! I'm Robo. Autumn is here! Let's find the Golden Leaf!": "e392695b4343.mp3",
+    "lisa|Wow! Colourful leaves! Red, yellow and orange!": "381e5d52501d.mp3",
+    "robo|It's autumn! In autumn, leaves fall.": "f836fa1d928a.mp3",
+    "lisa|A leaf! I caught a leaf!": "0838de5649f6.mp3",
+    "robo|Fall, fall, fall! Leaves fall down, down, down.": "9c73a42e64e0.mp3",
+    "robo|Beep beep! A map! Look: the Golden Leaf is on the farm!": "d3179faa28b9.mp3",
+    "lisa|A golden leaf? Let's go to the farm!": "f024471b1bcd.mp3",
+    "robo|Here is the farm! Look at the workers.": "f6eb1d3c2e88.mp3",
+    "robo|The workers pick fruit. Apples, pears, oranges!": "0163d224b372.mp3",
+    "lisa|Look! A boy and a girl! They pick apples too!": "e14e630e0813.mp3",
+    "boy|Hi! I'm Tom. I pick big red apples!": "e3fa5d244e5b.mp3",
+    "girl|Hi! I'm Amy. I collect the fruit in my basket!": "cb8fdc8c509c.mp3",
+    "lisa|Can I pick an apple?": "961d189d96f9.mp3",
+    "robo|Yes! Get closer... closer... closer!": "e714fbad921b.mp3",
+    "lisa|Oops! The apple falls! Bonk!": "6dc5929b62eb.mp3",
+    "robo|Shh! Look! A squirrel!": "9846213012a7.mp3",
+    "robo|Squirrels collect food for winter. Nuts and apples!": "4e63c2fb12c9.mp3",
+    "lisa|Let's get closer!": "7054fb62f75c.mp3",
+    "lisa|Oh no! It ran away!": "d16f8bb7c906.mp3",
+    "robo|Look up! Birds fly across the sky!": "5582e7a2b6bd.mp3",
+    "lisa|Where do they go?": "ead32fb76c45.mp3",
+    "robo|They fly south. It's cold in autumn, so they fly south!": "67c69a7b754b.mp3",
+    "lisa|Look! A golden leaf! It falls... and falls... onto my head!": "92c155ac6698.mp3",
+    "lisa|I found it! I found the Golden Leaf!": "ea15997df3ff.mp3",
+    "robo|Mission complete! Happy autumn, Lisa!": "76ddcdfed84e.mp3",
+    "robo|Now, let's look back. Seventeen words!": "5b1effe3f5ee.mp3",
+    "word|colourful leaves": "3b2f4888e367.mp3",
+    "word|autumn": "f2f7dabd0264.mp3",
+    "word|leaf": "6a809788231a.mp3",
+    "word|fall": "5f9418de2b3f.mp3",
+    "word|golden": "1d5022d7f76d.mp3",
+    "word|farm": "4387208b8cfc.mp3",
+    "word|worker": "e4b001e93f8f.mp3",
+    "word|pick fruit": "242d0f29c70e.mp3",
+    "word|fruit": "ee750ac6231c.mp3",
+    "word|boy": "6646b8190bc1.mp3",
+    "word|girl": "27928495a3a0.mp3",
+    "word|apple": "bb5138bb4d68.mp3",
+    "word|get closer": "4a3c787fb11d.mp3",
+    "word|collect food": "d68e994b0c8a.mp3",
+    "word|fly across the sky": "1eb3db344300.mp3",
+    "word|fly south": "fec69bc5f694.mp3",
+    "word|found": "fb1dee033336.mp3",
+    "robo|Seventeen words! You remember them all!": "bd8aee360d1c.mp3",
+    "robo|Autumn is golden. See you next time!": "72af82eb0c00.mp3"
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = M;
+  else root.U6音频 = M;
+})(typeof window !== "undefined" ? window : this);

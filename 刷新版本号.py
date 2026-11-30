@@ -20,7 +20,7 @@ try:
 except Exception:
     pass
 
-PATTERN = re.compile(r'src="(同步|接答案逻辑|搬家逻辑|词汇逻辑|英语4A词库|U7视频脚本|U7视频音频)\.js(?:\?v=\d+)?"')
+PATTERN = re.compile(r'(?:src|href)="(同步|接答案逻辑|搬家逻辑|词汇逻辑|英语4A词库|U\d+视频脚本|U\d+视频音频|视频播放器)\.(js|css)(?:\?v=\d+)?"')
 
 # 「添加到主屏幕」之后 iOS 会死抱着缓存里的 HTML 不放，光给脚本加 ?v= 没用。
 # 所以每个页面都挂一个 检查更新.js，并把本次版本号写在它的 data-build 上；
@@ -37,7 +37,7 @@ def main() -> int:
 
     for f in sorted(HERE.glob("*.html")):
         html = f.read_text(encoding="utf-8")
-        new = PATTERN.sub(lambda m: f'src="{m.group(1)}.js?v={stamp}"', html)
+        new = PATTERN.sub(lambda m: f'{m.group(0).split("=")[0]}="{m.group(1)}.{m.group(2)}?v={stamp}"', html)
 
         # 每页都装上更新检查：先把旧的那一行删掉，再插一行新的到 </body> 前
         new = CHECKER.sub("", new)

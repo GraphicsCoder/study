@@ -6,48 +6,9 @@
 <title>Unit 7 · Healthy food · Lisa 的能量任务</title>
 <link rel="icon" href="favicon.svg?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="stylesheet" href="视频播放器.css?v=202611301254">
 <style>
-  :root{
-    --bg:#0b1020; --ink:#f6f7fb; --muted:#9aa3b8; --line:#232a3f;
-    --brand:#22d3ee; --pink:#f472b6; --lime:#a3e635; --amber:#fbbf24; --violet:#a78bfa;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0}
-  body{background:var(--bg);color:var(--ink);line-height:1.5;
-    -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
-    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-  .wrap{max-width:760px;margin:0 auto;padding:14px 12px 50px}
-  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  .topbar a{color:var(--muted);text-decoration:none;font-size:13px}
-  .topbar h1{font-size:16px;margin:0;flex:1;font-weight:600}
-  .topbar .ai{font-size:11px;color:#0b1020;background:linear-gradient(90deg,var(--brand),var(--violet));
-    border-radius:99px;padding:2px 9px;font-weight:700;letter-spacing:.5px}
-
-  /* ================= 舞台 ================= */
-  /* 舞台里所有尺寸都用 em，根字号跟着舞台宽度走（容器查询），手机、iPad、渲染成 1280 宽都是同一版面 */
-  .stage{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;container-type:inline-size;
-    border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.45);user-select:none;font-size:10px}
-  @container (min-width: 0px){ .stage > *{font-size:1.25cqw} }
-
-  /* ---- 天空 / 地面 ---- */
-  .sky{position:absolute;inset:0;transition:background 1.6s ease;
-    background:linear-gradient(180deg,#5fb8ff 0%,#aee0ff 55%,#e9f7ff 100%)}
-  .stage.sky-dawn .sky{background:linear-gradient(180deg,#5b6bd6 0%,#f29ab0 45%,#ffd58a 100%)}
-  .stage.sky-day .sky{background:linear-gradient(180deg,#5fb8ff 0%,#aee0ff 55%,#e9f7ff 100%)}
-  .stage.sky-evening .sky{background:linear-gradient(180deg,#3b2a6b 0%,#c95a7a 45%,#ffb067 100%)}
-  .sun{position:absolute;width:9em;height:9em;border-radius:50%;left:72%;top:14%;
-    background:radial-gradient(circle,#fff7c2 0%,#ffd56a 55%,rgba(255,213,106,0) 72%);
-    box-shadow:0 0 6em 2em rgba(255,220,120,.35);transition:all 1.6s ease}
-  .stage.sky-dawn .sun{top:40%;left:60%}
-  .stage.sky-evening .sun{top:46%;left:18%;background:radial-gradient(circle,#ffe0b0 0%,#ff9a5c 55%,rgba(255,154,92,0) 72%)}
-  .cloud{position:absolute;width:9em;height:3em;border-radius:99px;background:rgba(255,255,255,.85);animation:drift linear infinite}
-  .cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
-  .cloud::before{width:4em;height:4em;left:1.5em;top:-2em}
-  .cloud::after{width:3em;height:3em;left:4.5em;top:-1.2em}
-  .cloud.c1{top:12%;left:-12em;animation-duration:70s}
-  .cloud.c2{top:26%;left:-12em;animation-duration:95s;animation-delay:-40s;transform:scale(.7)}
-  .cloud.c3{top:8%;left:-12em;animation-duration:120s;animation-delay:-80s;transform:scale(1.2)}
-  @keyframes drift{to{transform:translateX(130cqw)}}
+  /* ================= Unit 7 的世界：操场、视频通话、能量槽 ================= */
   .hills{position:absolute;left:-10%;right:-10%;bottom:12%;height:22%;opacity:.9;
     background:radial-gradient(60% 100% at 20% 100%,#7ccf6a 0 60%,transparent 61%),
                radial-gradient(50% 100% at 60% 100%,#6cc45c 0 55%,transparent 56%),
@@ -62,17 +23,8 @@
   .finish::after{content:"FINISH";position:absolute;top:-1.6em;left:-2.2em;font-size:.9em;font-weight:900;color:#fff;
     background:#e11d48;padding:.1em .6em;border-radius:.4em;letter-spacing:.1em}
   .stage.race .finish{display:block}
-  .shade{position:absolute;left:0;right:0;bottom:0;height:30%;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55))}
 
-  /* ---- 进度分段 ---- */
-  .segs{position:absolute;top:.8em;left:1em;right:1em;display:flex;gap:.3em;z-index:12}
-  .segs i{flex:1;height:.35em;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden;position:relative}
-  .segs i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .3s}
-  .segs i.done::after{transform:scaleX(1)}
-  .segs i.now::after{transform:scaleX(.5);animation:pulse 1s ease-in-out infinite alternate}
-  @keyframes pulse{to{transform:scaleX(.9)}}
-
-  /* ---- 左上：日期牌 + 能量槽 ---- */
+  /* 左上：日期牌 + 能量槽 */
   .hud{position:absolute;left:1.2em;top:2em;z-index:6;display:flex;flex-direction:column;gap:.6em;align-items:flex-start}
   .daytag{font-weight:900;font-size:1.4em;letter-spacing:.12em;color:#fff;background:#111a33;border-radius:.4em;padding:.2em .7em;
     box-shadow:0 .3em 0 #0b1020;transform-origin:top;visibility:hidden}
@@ -89,112 +41,13 @@
   .energy .spark{position:absolute;top:50%;width:.4em;height:.4em;border-radius:50%;background:#fde047;pointer-events:none;animation:spark .9s ease-out forwards}
   @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
 
-  /* ---- 单词卡（顶部中央） ---- */
-  .wordcard{position:absolute;left:50%;top:1.9em;transform:translateX(-50%) scale(0);z-index:7;background:#fff;color:#111a33;border-radius:1em;
-    padding:.6em 1.2em .55em;text-align:center;box-shadow:0 .8em 2em rgba(0,0,0,.35),0 0 0 .3em #fbbf24;min-width:12em;transition:transform .35s cubic-bezier(.2,.9,.3,1.5)}
-  .wordcard.show{transform:translateX(-50%) scale(1)}
-  .wordcard .e{font-size:2.6em;line-height:1.05}
-  .wordcard .w{font-size:1.7em;font-weight:900;letter-spacing:.02em;color:#c2410c;white-space:nowrap;line-height:1.1}
-  .wordcard .w span{display:inline-block;animation:letter .4s cubic-bezier(.2,.9,.3,1.6) both}
-  @keyframes letter{from{transform:translateY(.6em) scale(.4);opacity:0}to{transform:none;opacity:1}}
-  .wordcard .c{font-size:1em;color:#475569;margin-top:.1em}
-
-  /* ---- 对话气泡 ---- */
-  .bubble{position:absolute;z-index:5;background:#fff;color:#111a33;border-radius:1em;padding:.6em .9em;font-size:1.25em;font-weight:600;line-height:1.35;
-    max-width:26em;box-shadow:0 .5em 1.5em rgba(0,0,0,.25);opacity:0;transform:scale(.8);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.4)}
-  .bubble.show{opacity:1;transform:scale(1)}
-  .bubble b{color:#c2410c}
-  .bubble::after{content:"";position:absolute;width:1.2em;height:1.2em;background:#fff;transform:rotate(45deg)}
-  .bubble.lisa{left:33%;bottom:56%;transform-origin:left bottom}
-  .bubble.lisa::after{left:-.4em;bottom:1em}
-  .bubble.robo{right:3%;top:4.2em;transform-origin:right bottom;max-width:22em}
-  .bubble.robo::after{right:2em;bottom:-.5em}
-
-  /* ---- 字幕 ---- */
-  .sub-en{position:absolute;left:3%;right:3%;bottom:2.6em;text-align:center;font-size:1.55em;font-weight:700;color:#fff;text-shadow:0 .1em .5em rgba(0,0,0,.9);pointer-events:none;z-index:12}
-  .sub-en b{color:#fde047}
-  .sub-en .spk{margin-right:.3em}
-  .sub-cn{position:absolute;left:3%;right:3%;bottom:.9em;text-align:center;font-size:1.05em;color:#e2e8f0;text-shadow:0 .1em .4em rgba(0,0,0,.9);pointer-events:none;z-index:12}
-  body.nocn .sub-cn{visibility:hidden}
-
-  /* ================= 角色 ================= */
-  .who{position:absolute;z-index:4;transition:left 2.4s linear}
-  .who svg{width:100%;height:100%;overflow:visible}
-  #lisa{left:22%;bottom:12%;height:46%;aspect-ratio:120/200}
+  /* 角色站位 */
+  #lisa{left:22%;bottom:12%;height:46%;aspect-ratio:120/200;transition:left 2.4s linear}
   #robo{left:64%;bottom:34%;height:30%;aspect-ratio:120/140;animation:hover 2.4s ease-in-out infinite}
-  @keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-1em)}}
-  .rival{position:absolute;bottom:12%;height:40%;aspect-ratio:120/200;z-index:3;display:none;left:4%;transition:left 2.6s linear}
-  .rival svg{width:100%;height:100%;overflow:visible}
+  .rival{bottom:12%;height:40%;aspect-ratio:120/200;z-index:3;display:none;left:4%;transition:left 2.6s linear}
   .stage.race .rival{display:block}
 
-  /* Lisa 零件 */
-  .eye{transform-origin:center;transform-box:fill-box;animation:blink 4s infinite}
-  .eye.r{animation-delay:.1s}
-  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-  .mouth path{display:none}
-  .mouth .m-smile{display:block}
-  .mood-tired .mouth .m-smile,.mood-sleepy .mouth .m-smile,.mood-yuck .mouth .m-smile,.mood-happy .mouth .m-smile,
-  .mood-win .mouth .m-smile,.mood-shrug .mouth .m-smile,.mood-think .mouth .m-smile{display:none}
-  .mood-tired .mouth .m-frown,.mood-shrug .mouth .m-frown{display:block}
-  .mood-sleepy .mouth .m-o,.mood-think .mouth .m-o{display:block}
-  .mood-happy .mouth .m-big,.mood-win .mouth .m-big{display:block}
-  .mood-yuck .mouth .m-yuck{display:block}
-  .mouth{transform-origin:60px 68px}
-  .talk .mouth{animation:talk .28s ease-in-out infinite alternate}
-  @keyframes talk{from{transform:scaleY(.6)}to{transform:scaleY(1.25)}}
-  .arm{transition:transform .4s}
-  .arm.l{transform-origin:38px 100px} .arm.r{transform-origin:82px 100px}
-  .mood-shrug .arm.l{transform:rotate(70deg)} .mood-shrug .arm.r{transform:rotate(-70deg)}
-  .mood-win .arm.l{transform:rotate(160deg)} .mood-win .arm.r{transform:rotate(-160deg)}
-  .mood-think .arm.r{transform:rotate(-150deg) translate(-6px,-8px)}
-  .leg.l{transform-origin:50px 150px} .leg.r{transform-origin:70px 150px}
-  .run .leg.l{animation:runL .32s ease-in-out infinite alternate}
-  .run .leg.r{animation:runR .32s ease-in-out infinite alternate}
-  .run .arm.l{animation:runR .32s ease-in-out infinite alternate}
-  .run .arm.r{animation:runL .32s ease-in-out infinite alternate}
-  .run.slow .leg.l,.run.slow .leg.r,.run.slow .arm.l,.run.slow .arm.r{animation-duration:.9s}
-  @keyframes runL{from{transform:rotate(32deg)}to{transform:rotate(-32deg)}}
-  @keyframes runR{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
-  .run .torso{animation:bounce .32s ease-in-out infinite alternate}
-  .run.slow .torso{animation-duration:.9s}
-  @keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-4px)}}
-  .torso{transition:transform .5s;transform-origin:60px 150px}
-  .mood-tired .torso{transform:rotate(8deg) translateY(6px)}
-  .lid{opacity:0;transition:opacity .3s}
-  .mood-tired .lid{opacity:1}
-  .mood-sleepy .eye,.mood-yuck .eye{transform:scaleY(.15);animation:none}
-  .mood-win .eye{display:none}
-  .star{display:none;fill:#fbbf24;transform-origin:center;transform-box:fill-box}
-  .mood-win .star{display:block;animation:twinkle .6s ease-in-out infinite alternate}
-  @keyframes twinkle{from{transform:scale(.9)}to{transform:scale(1.15)}}
-  .prop{display:none;font-weight:900}
-  .mood-tired .p-sweat{display:block;animation:drop 1.2s ease-in infinite}
-  .mood-sleepy .p-zzz{display:block;animation:floatup 2s ease-out infinite}
-  .mood-think .p-q{display:block;animation:floatup 1.6s ease-out infinite}
-  @keyframes drop{from{transform:translateY(0);opacity:1}to{transform:translateY(14px);opacity:0}}
-  @keyframes floatup{from{transform:translateY(0);opacity:0}30%{opacity:1}to{transform:translateY(-16px);opacity:0}}
-  .skin{fill:#ffd9b3;transition:fill .4s}
-  .mood-yuck .skin{fill:#cfe8b0}
-  #lisa.mood-happy svg{animation:hop .5s ease-in-out 2}
-  #lisa.mood-win svg{animation:hop .45s ease-in-out infinite}
-  @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4em)}}
-  .chew .mouth{animation:chew .22s ease-in-out 8 alternate}
-  @keyframes chew{from{transform:scaleY(.4)}to{transform:scaleY(1.1)}}
-
-  /* Robo 零件 */
-  .led rect{transform-origin:bottom;transform-box:fill-box;transform:scaleY(.3);transition:transform .2s}
-  .talk .led rect{animation:led .22s ease-in-out infinite alternate}
-  .talk .led rect:nth-child(2){animation-delay:.05s}
-  .talk .led rect:nth-child(3){animation-delay:.1s}
-  .talk .led rect:nth-child(4){animation-delay:.15s}
-  .talk .led rect:nth-child(5){animation-delay:.08s}
-  @keyframes led{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
-  .ball{animation:glowball 1.2s ease-in-out infinite alternate}
-  @keyframes glowball{from{filter:drop-shadow(0 0 2px #22d3ee)}to{filter:drop-shadow(0 0 9px #22d3ee)}}
-  .jet{animation:jet .25s ease-in-out infinite alternate;transform-origin:top;transform-box:fill-box}
-  @keyframes jet{from{transform:scaleY(.7);opacity:.6}to{transform:scaleY(1.2);opacity:1}}
-
-  /* ---- 扫描光束（落在 Lisa 身上） ---- */
+  /* 扫描光束（落在 Lisa 身上） */
   .scanbeam{position:absolute;left:19%;width:16%;bottom:12%;height:46%;z-index:5;pointer-events:none;display:none;overflow:hidden}
   .scanbeam i{position:absolute;left:0;right:0;height:.3em;background:#22d3ee;box-shadow:0 0 1.2em .4em rgba(34,211,238,.8)}
   .scanbeam.on{display:block}
@@ -203,7 +56,7 @@
   .scanbeam.on::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(34,211,238,.18) 0 .3em,transparent .3em .9em);animation:fadeout 1.2s ease 1 both}
   @keyframes fadeout{from{opacity:1}to{opacity:0}}
 
-  /* ---- 手机框（视频通话） ---- */
+  /* 手机框（视频通话） */
   .phone{position:absolute;left:58%;bottom:30%;width:24%;height:42%;z-index:3;border-radius:1.4em;border:.5em solid #111a33;background:rgba(17,26,51,.22);display:none;box-shadow:0 1em 2em rgba(0,0,0,.3)}
   .phone.show{display:block}
   .phone.ring{animation:ring .45s ease-in-out 3}
@@ -214,10 +67,9 @@
   .phone .ring-ico{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:3.5em}
   .phone.ring .ring-ico{display:flex}
 
-  /* ---- 菜单板 ---- */
+  /* 菜单板 */
   .menu{position:absolute;right:3%;top:25%;width:32%;z-index:5;background:#fff;border-radius:1em;padding:.7em;box-shadow:0 .8em 2em rgba(0,0,0,.3);display:none;transform-origin:top right}
   .menu.show{display:block;animation:popin .4s cubic-bezier(.2,.9,.3,1.4)}
-  @keyframes popin{from{transform:scale(0)}to{transform:scale(1)}}
   .menu .hd{font-size:.85em;font-weight:900;color:#0e7490;letter-spacing:.2em;margin-bottom:.4em;display:flex;align-items:center;gap:.4em}
   .menu .hd i{width:.5em;height:.5em;border-radius:50%;background:#22d3ee;animation:blinkdot .8s steps(2) infinite}
   .menu .items{display:grid;grid-template-columns:repeat(5,1fr);gap:.3em}
@@ -226,18 +78,14 @@
   .menu .it .e{font-size:1.9em;line-height:1.1}
   .menu .it .w{font-size:.65em;font-weight:800;color:#111a33;white-space:nowrap}
 
-  /* ---- 食物盘（Lisa 手边） ---- */
+  /* 食物盘 / 任务章 / 日历 */
   .plate{position:absolute;left:34%;bottom:30%;z-index:5;display:flex;gap:.3em;align-items:flex-end}
   .plate .f{font-size:4em;line-height:1;animation:popin .4s cubic-bezier(.2,.9,.3,1.5) both;transition:transform .5s,opacity .5s;transform-origin:bottom}
   .plate .f.gone{transform:scale(0) translateX(-2em);opacity:0}
-
-  /* ---- 任务章 ---- */
   .mission{position:absolute;left:50%;top:40%;z-index:7;border:.35em solid #e11d48;color:#e11d48;font-weight:900;font-size:2.6em;letter-spacing:.15em;
     padding:.1em .5em;border-radius:.3em;background:rgba(255,255,255,.88);opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(0)}
   .mission.show{animation:stamp .6s cubic-bezier(.2,.9,.3,1.4) both}
   @keyframes stamp{from{transform:translate(-50%,-50%) rotate(-8deg) scale(2.5);opacity:0}to{transform:translate(-50%,-50%) rotate(-8deg) scale(1);opacity:1}}
-
-  /* ---- 日历 ---- */
   .cal{position:absolute;left:50%;top:24%;transform:translateX(-50%);display:none;gap:.4em;z-index:5}
   .cal.show{display:flex}
   .cal .d{width:4em;background:#fff;border-radius:.6em;padding:.3em 0 .4em;text-align:center;box-shadow:0 .4em 1em rgba(0,0,0,.25)}
@@ -245,88 +93,6 @@
   .cal .d .m{font-size:1.6em;line-height:1.2;min-height:1.2em;transform:scale(0);transition:transform .3s cubic-bezier(.2,.9,.3,1.5)}
   .cal .d.on .m{transform:scale(1)}
   .cal .d.on{box-shadow:0 0 0 .25em #a3e635}
-
-  /* ---- 翻页扫光 / 彩纸 ---- */
-  .wipe{position:absolute;inset:-20%;z-index:9;pointer-events:none;display:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.95) 50%,transparent 70%);transform:translateX(-120%)}
-  .wipe.go{display:block;animation:wipe .55s ease-in-out both}
-  @keyframes wipe{to{transform:translateX(120%)}}
-  .confetti{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}
-  .confetti i{position:absolute;top:-5%;width:.7em;height:1.1em;border-radius:.15em;animation:fall linear forwards}
-  @keyframes fall{to{transform:translateY(110cqh) rotate(720deg)}}
-
-  /* ---- 封面 / 回顾 / 片尾 全屏层 ---- */
-  .layer{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-    background:radial-gradient(120% 90% at 50% 0%,#1b2340,#0b1020 70%)}
-  .layer.show{display:flex}
-  .layer::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.5));pointer-events:none}
-  #cover .t1{font-size:1.2em;letter-spacing:.4em;color:#9aa3b8;text-transform:uppercase}
-  #cover .t2{font-size:3.4em;font-weight:900;line-height:1.1;margin:.1em 0;background:linear-gradient(90deg,#22d3ee,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
-  #cover .t3{font-size:1.5em;font-weight:700;color:#fff}
-  #cover .t3 b{color:#fde047}
-  #cover .slogan{margin-top:1.2em;font-size:1.2em;font-weight:800;padding:.4em 1.4em;border-radius:99px;border:.15em solid #22d3ee;color:#22d3ee;box-shadow:0 0 2em rgba(34,211,238,.4) inset;animation:glow 1.4s ease-in-out infinite alternate}
-  @keyframes glow{to{box-shadow:0 0 3em rgba(34,211,238,.8) inset;transform:scale(1.03)}}
-  #cover .cast{display:flex;gap:4em;margin-top:1.2em;align-items:flex-end}
-  #cover .cast #castLisa{height:15em;aspect-ratio:120/200} #cover .cast #castRobo{aspect-ratio:120/140;height:11em;margin-bottom:1.5em;animation:hover 2.4s ease-in-out infinite}
-  #cover .cast svg{width:100%;height:100%;overflow:visible}
-
-  #recap{justify-content:center;padding-top:1.5em}
-  #recap .big{width:22em;height:14em;perspective:60em;margin-bottom:1em}
-  #recap .card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-  #recap .card.flip{transform:rotateY(180deg)}
-  #recap .face{position:absolute;inset:0;border-radius:1.2em;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:#111a33;box-shadow:0 1em 3em rgba(0,0,0,.5)}
-  #recap .face.back{transform:rotateY(180deg)}
-  #recap .face .e{font-size:4em;line-height:1.1}
-  #recap .face .w{font-size:2em;font-weight:900;color:#c2410c;white-space:nowrap}
-  #recap .face .c{font-size:1.1em;color:#475569}
-  #recap .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.4em;width:84%}
-  #recap .grid span{background:#1a2238;color:#5b657d;border-radius:.5em;font-size:.75em;font-weight:700;padding:.3em .2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .3s}
-  #recap .grid span.on{background:#fbbf24;color:#111a33;transform:scale(1.06)}
-  #recap .grid span.done{background:#a3e635;color:#111a33}
-  #recap .count{margin-top:.8em;font-size:1.1em;color:#9aa3b8;letter-spacing:.2em}
-  #recap .count b{color:#a3e635;font-size:1.3em}
-
-  #final .robo{height:10.5em;aspect-ratio:120/140;animation:hover 1.6s ease-in-out infinite}
-  #final .robo svg{width:100%;height:100%;overflow:visible}
-  #final .big{font-size:3.6em;font-weight:900;letter-spacing:.06em;margin-top:.2em;background:linear-gradient(90deg,#22d3ee,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
-  #final .q{font-size:1.4em;color:#e2e8f0}
-
-  /* ---- 开场遮罩 ---- */
-  .startcover{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;background:rgba(11,16,32,.72);backdrop-filter:blur(4px);cursor:pointer}
-  .startcover.off{display:none}
-  .startcover .play{font-size:1.5em;font-weight:800;background:var(--brand);color:#0b1020;border-radius:99px;padding:.5em 1.6em}
-  .startcover .sub{font-size:1em;color:#cbd5e1}
-
-  /* ================= 控制 / 单词墙 ================= */
-  .ctrl{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 10px;flex-wrap:wrap}
-  .ctrl button,.ctrl a.dl{border:1px solid var(--line);background:#121a30;color:var(--ink);border-radius:99px;padding:9px 16px;font-size:14px;cursor:pointer;text-decoration:none}
-  .ctrl button.pri{background:var(--brand);color:#0b1020;font-weight:700;font-size:16px;padding:10px 26px;border-color:transparent}
-  .ctrl button:active{transform:scale(.96)}
-  .ctrl a.dl:hover{border-color:var(--brand)}
-  .ctrl .sp{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-  .ctrl .sp input{width:110px;accent-color:var(--brand)}
-  .ctrl label.tg{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer}
-  .wall{background:#0f1528;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-  .wall h3{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
-  .wall h3 b{color:var(--lime)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{font-size:13px;border-radius:99px;padding:4px 11px;background:#1a2238;color:#5b657d;border:1px solid transparent;transition:all .3s;cursor:pointer}
-  .chip small{opacity:.8;margin-left:4px;font-size:11px}
-  .chip.lit{color:#e2e8f0;background:#1f2a46;border-color:#334155}
-  .chip.hot{color:#0b1020;background:var(--amber);border-color:var(--amber);transform:scale(1.08);font-weight:700}
-  .tip{font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:12px}
-
-  /* 渲染模式（?render=1）：无头浏览器录 mp4 用。只留舞台，铺满整个视口，没有圆角和边框。 */
-  body.render{background:#000}
-  body.render .wrap{max-width:none;padding:0}
-  body.render .topbar,body.render .ctrl,body.render .wall,body.render .tip,body.render .startcover{display:none}
-  body.render .stage{position:fixed;inset:0;aspect-ratio:auto;border-radius:0;border:0;box-shadow:none}
-
-  @media (max-width:520px){
-    .wrap{padding:10px 8px 40px}
-    .stage{border-radius:14px}
-    .ctrl button{padding:8px 13px;font-size:13px}
-    .ctrl button.pri{padding:9px 20px;font-size:15px}
-  }
 </style>
 </head>
 <body>
@@ -346,67 +112,10 @@
   <div class="ground"></div>
   <div class="finish"></div>
 
-  <!-- 对手（运动会） -->
-  <div class="rival" id="rival1" data-shirt="#3b82f6" data-hair="#4b2e1e"></div>
-  <div class="rival" id="rival2" data-shirt="#10b981" data-hair="#111"></div>
-
-  <!-- Lisa -->
-  <div class="who" id="lisa">
-    <svg viewBox="0 0 120 200">
-      <g class="leg l"><rect x="44" y="150" width="12" height="40" rx="6" class="skin"/><ellipse cx="50" cy="192" rx="10" ry="5" fill="#e11d48"/></g>
-      <g class="leg r"><rect x="64" y="150" width="12" height="40" rx="6" class="skin"/><ellipse cx="70" cy="192" rx="10" ry="5" fill="#e11d48"/></g>
-      <g class="torso">
-        <path d="M38 98 L82 98 L94 158 L26 158 Z" class="shirt" fill="#e0567c"/>
-        <rect x="52" y="84" width="16" height="16" class="skin"/>
-        <g class="arm l"><rect x="32" y="98" width="11" height="42" rx="5.5" class="skin"/></g>
-        <g class="arm r"><rect x="77" y="98" width="11" height="42" rx="5.5" class="skin"/></g>
-        <ellipse cx="60" cy="48" rx="34" ry="32" class="hair" fill="#f5b82e"/>
-        <circle cx="60" cy="52" r="29" class="skin"/>
-        <path d="M31 48 Q40 20 60 20 Q82 20 89 48 Q78 38 60 40 Q44 42 31 48 Z" class="hair" fill="#f5b82e"/>
-        <circle cx="28" cy="64" r="8" class="hair" fill="#f5b82e"/><circle cx="92" cy="64" r="8" class="hair" fill="#f5b82e"/>
-        <circle cx="44" cy="58" r="4.5" fill="#f9a8d4" opacity=".7"/><circle cx="76" cy="58" r="4.5" fill="#f9a8d4" opacity=".7"/>
-        <g class="eyes">
-          <circle class="eye l" cx="49" cy="50" r="4" fill="#2b2b2b"/>
-          <circle class="eye r" cx="71" cy="50" r="4" fill="#2b2b2b"/>
-          <rect class="lid" x="43" y="42" width="12" height="7" fill="#ffd9b3"/><rect class="lid" x="65" y="42" width="12" height="7" fill="#ffd9b3"/>
-          <text class="star" x="42" y="56" font-size="16">★</text><text class="star" x="64" y="56" font-size="16">★</text>
-        </g>
-        <g class="mouth">
-          <path class="m-smile" d="M52 66 Q60 73 68 66" stroke="#b4443f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path class="m-frown" d="M52 70 Q60 63 68 70" stroke="#b4443f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path class="m-o" d="M60 62 a5 6 0 1 0 0.1 0" fill="#b4443f"/>
-          <path class="m-big" d="M49 64 Q60 80 71 64 Z" fill="#b4443f"/>
-          <path class="m-yuck" d="M50 67 Q60 63 70 67 L66 75 Q60 79 54 75 Z" fill="#e05a7a"/>
-        </g>
-        <text class="prop p-sweat" x="92" y="40" font-size="14">💧</text>
-        <text class="prop p-zzz" x="90" y="30" font-size="16" fill="#1e3a8a">z z z</text>
-        <text class="prop p-q" x="92" y="30" font-size="22" fill="#e11d48">?</text>
-      </g>
-    </svg>
-  </div>
-
-  <!-- Robo -->
-  <div class="who" id="robo">
-    <svg viewBox="0 0 120 140">
-      <ellipse class="jet" cx="60" cy="132" rx="16" ry="7" fill="#22d3ee" opacity=".8"/>
-      <line x1="60" y1="18" x2="60" y2="4" stroke="#94a3b8" stroke-width="3"/>
-      <circle class="ball" cx="60" cy="4" r="5" fill="#22d3ee"/>
-      <rect x="20" y="18" width="80" height="62" rx="18" fill="#e8ecf5" stroke="#cbd5e1" stroke-width="2"/>
-      <rect x="10" y="38" width="10" height="22" rx="4" fill="#f472b6"/><rect x="100" y="38" width="10" height="22" rx="4" fill="#f472b6"/>
-      <rect x="30" y="28" width="60" height="44" rx="12" fill="#1b2340"/>
-      <g class="eyes">
-        <rect class="eye" x="40" y="38" width="12" height="16" rx="5" fill="#38bdf8"/>
-        <rect class="eye" x="68" y="38" width="12" height="16" rx="5" fill="#38bdf8"/>
-      </g>
-      <g class="led" fill="#a3e635">
-        <rect x="44" y="58" width="5" height="9" rx="2"/><rect x="51" y="58" width="5" height="9" rx="2"/><rect x="58" y="58" width="5" height="9" rx="2"/>
-        <rect x="65" y="58" width="5" height="9" rx="2"/><rect x="72" y="58" width="5" height="9" rx="2"/>
-      </g>
-      <rect x="34" y="84" width="52" height="40" rx="12" fill="#e8ecf5" stroke="#cbd5e1" stroke-width="2"/>
-      <circle cx="60" cy="104" r="8" fill="#f472b6"/><circle cx="60" cy="104" r="4" fill="#fff"/>
-      <rect x="20" y="88" width="12" height="28" rx="6" fill="#cbd5e1"/><rect x="88" y="88" width="12" height="28" rx="6" fill="#cbd5e1"/>
-    </svg>
-  </div>
+  <div class="who rival" id="rival1" data-person="hair=#4b2e1e,shirt=#3b82f6"></div>
+  <div class="who rival" id="rival2" data-person="hair=#111,shirt=#10b981"></div>
+  <div class="who" id="lisa" data-person=""></div>
+  <div class="who" id="robo" data-robo=""></div>
 
   <div class="scanbeam" id="scanbeam"><i></i></div>
   <div class="phone" id="phone"><span class="live">LIVE</span><div class="ring-ico">📱</div></div>
@@ -415,52 +124,9 @@
   <div class="mission" id="mission">MISSION!</div>
   <div class="cal" id="cal"></div>
 
-  <div class="bubble lisa" id="bubLisa"></div>
-  <div class="bubble robo" id="bubRobo"></div>
-  <div class="wordcard" id="wordcard"><div class="e"></div><div class="w"></div><div class="c"></div></div>
-
   <div class="hud">
     <div class="daytag" id="daytag">MON</div>
     <div class="energy" id="energy"><span class="ico">⚡</span><span class="bar"><i id="ebar"></i></span><span class="num" id="enum">10%</span></div>
-  </div>
-
-  <div class="shade"></div>
-  <div class="sub-en" id="subEn"></div>
-  <div class="sub-cn" id="subCn"></div>
-  <div class="segs" id="segs"></div>
-
-  <div class="wipe" id="wipe"></div>
-  <div class="confetti" id="confetti"></div>
-
-  <!-- 封面 -->
-  <div class="layer show" id="cover">
-    <div class="t1">Unit 7 · Healthy food</div>
-    <div class="t2">Lisa's Energy Mission</div>
-    <div class="t3">Lisa 的<b>能量任务</b></div>
-    <div class="cast"><div id="castLisa"></div><div id="castRobo"></div></div>
-    <div class="slogan">AI 学习的时代来了</div>
-  </div>
-
-  <!-- 回顾 -->
-  <div class="layer" id="recap">
-    <div class="big"><div class="card" id="rcard">
-      <div class="face front"><div class="e" id="rfe"></div><div class="w" id="rfw"></div><div class="c" id="rfc"></div></div>
-      <div class="face back"><div class="e" id="rbe"></div><div class="w" id="rbw"></div><div class="c" id="rbc"></div></div>
-    </div></div>
-    <div class="grid" id="rgrid"></div>
-    <div class="count">WORDS <b id="rcount">0</b> / 21</div>
-  </div>
-
-  <!-- 片尾 -->
-  <div class="layer" id="final">
-    <div class="robo" id="finalRobo"></div>
-    <div class="big">AI 学习的时代来了</div>
-    <div class="q">你，准备好了吗？</div>
-  </div>
-
-  <div class="startcover" id="startcover">
-    <div class="play">▶ 开始播放</div>
-    <div class="sub">约 3 分钟 · 21 个单词词组 · 全英文配音 · 有音乐</div>
   </div>
 </div>
 
@@ -472,11 +138,11 @@
   <div class="sp">速度 <input type="range" id="rate" min="0.7" max="2" step="0.1" value="1"><span id="rateV">1.0×</span></div>
   <label class="tg"><input type="checkbox" id="tgCn" checked> 中文字幕</label>
   <label class="tg"><input type="checkbox" id="tgBgm" checked> 音乐</label>
-  <a class="dl" id="dl" href="视频/英语4A-Unit7.mp4" download="英语4A Unit 7 Healthy food.mp4">⬇ 下载 mp4</a>
+  <a class="dl" id="dl" href="#">⬇ 下载 mp4</a>
 </div>
 
 <div class="wall">
-  <h3><span>单词墙 · 点亮一个记一个</span><span><b id="litN">0</b> / <span id="allN">21</span></span></h3>
+  <h3><span>单词墙 · 点亮一个记一个</span><span><b id="litN">0</b> / <span id="allN"></span></span></h3>
   <div class="chips" id="chips"></div>
 </div>
 
@@ -488,90 +154,16 @@
 
 </div>
 
-<script src="英语4A词库.js?v=202611292125"></script>
-<script src="U7视频脚本.js?v=202611292125"></script>
-<script src="U7视频音频.js?v=202611292125"></script>
+<script src="英语4A词库.js?v=202611301254"></script>
+<script src="U7视频脚本.js?v=202611301254"></script>
+<script src="U7视频音频.js?v=202611301254"></script>
+<script src="视频播放器.js?v=202611301254"></script>
 <script>
 (function () {
   "use strict";
-  var S = window.U7脚本, M = window.U7音频 || {}, L = window.词库4A;
-  var BEATS = S.BEATS, SCENES = S.SCENES;
-  var AUDIO_BASE = "音频/u7/";
   var $ = function (id) { return document.getElementById(id); };
   var stage = $("stage");
 
-  /* ---------- 渲染模式 ---------- */
-  var RENDER = /[?&]render=1/.test(location.search);
-  if (RENDER) {
-    document.body.classList.add("render");
-    if (/[?&]cn=0/.test(location.search)) { $("tgCn").checked = false; document.body.classList.add("nocn"); }
-    window.__render = { beats: [], sounds: [], done: 0, start: function () { restart(); } };
-  }
-  function now() { return performance.timeOrigin + performance.now(); }
-  function stampVoice(i, file) { if (RENDER) window.__render.beats.push({ i: i, at: now(), audio: file }); }
-  function stampSound(kind, file, gain) { if (RENDER) window.__render.sounds.push({ kind: kind, at: now(), file: file, gain: gain }); }
-
-  /* ---------- 词表 / 单词墙 ---------- */
-  var u7 = L.UNITS.filter(function (u) { return u.u === 7; })[0];
-  var CN = {}; u7.words.forEach(function (w) { CN[w[0]] = w[2]; });
-  var EMOJI = { breakfast:"🍳", menu:"📋", juice:"🧃", milk:"🥛", banana:"🍌", week:"📅", eat:"😋", tomorrow:"☀️",
-    energy:"⚡", protein:"💪", vitamin:"🌈", cry:"😫", healthy:"💚", favourite:"⭐", easy:"👌", vegetable:"🥦",
-    "soya milk":"🫘", "make a video call":"📱", "how often":"❓", "every day":"🔁", "two or three times a week":"✌️" };
-  var chipEl = {}, lit = {};
-  u7.words.forEach(function (w) {
-    var d = document.createElement("span");
-    d.className = "chip"; d.innerHTML = (EMOJI[w[0]] || "•") + " " + w[0] + "<small>" + w[2] + "</small>";
-    d.addEventListener("click", function () { speak(w[0]); });
-    $("chips").appendChild(d); chipEl[w[0]] = d;
-  });
-  $("allN").textContent = u7.words.length;
-  function light(words) {
-    Object.keys(chipEl).forEach(function (k) { chipEl[k].classList.remove("hot"); });
-    (words || []).forEach(function (w) { if (chipEl[w]) { chipEl[w].classList.add("lit", "hot"); lit[w] = 1; } });
-    $("litN").textContent = Object.keys(lit).length;
-  }
-  function relight() { Object.keys(chipEl).forEach(function (k) { chipEl[k].classList.remove("lit", "hot"); }); lit = {}; $("litN").textContent = 0; }
-  function speak(text) {
-    var f = M["word|" + text];
-    if (f) { var a = new Audio(AUDIO_BASE + f); a.play().catch(function () {}); return; }
-    if (!window.speechSynthesis) return;
-    var u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = .85;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  }
-
-  /* ---------- 音乐 / 音效 ---------- */
-  var SFX_GAIN = { ding:.55, pop:.5, whoosh:.4, sad:.6, whistle:.6, tada:.7, eat:.6, ring:.5, scan:.5, rise:.5, cheer:.5 };
-  var bgm = null, bgmWanted = false;
-  var BGM_HI = .26, BGM_LO = .08;
-  function sfx(name) {
-    if (quiet) return;
-    var file = AUDIO_BASE + "sfx-" + name + ".mp3", g = SFX_GAIN[name] || .5;
-    var a = new Audio(file); a.volume = g;
-    a.addEventListener("playing", function () { stampSound("sfx", file, g); }, { once: true });
-    a.play().catch(function () {});
-  }
-  function bgmStart() {
-    bgmWanted = true;
-    if (!$("tgBgm").checked) return;
-    if (!bgm) { bgm = new Audio(AUDIO_BASE + "bgm.mp3"); bgm.loop = true; }
-    bgm.volume = BGM_HI;
-    if (bgm.paused) {
-      bgm.addEventListener("playing", function () { stampSound("bgm", AUDIO_BASE + "bgm.mp3", BGM_HI); }, { once: true });
-      bgm.currentTime = 0; bgm.play().catch(function () {});
-    }
-  }
-  function bgmStop() { bgmWanted = false; if (bgm) bgm.pause(); }
-  function duck(on) { if (bgm && !bgm.paused) bgm.volume = on ? BGM_LO : BGM_HI; }
-  $("tgBgm").addEventListener("change", function () {
-    if ($("tgBgm").checked) { if (bgmWanted && playing) bgmStart(); } else if (bgm) bgm.pause();
-  });
-
-  /* ---------- 小部件 ---------- */
-  SCENES.forEach(function () { $("segs").appendChild(document.createElement("i")); });
-  function showSegs(id) {
-    var k = SCENES.map(function (s) { return s.id; }).indexOf(id);
-    Array.prototype.forEach.call($("segs").childNodes, function (i, n) { i.className = n < k ? "done" : n === k ? "now" : ""; });
-  }
   var MENU = [["milk","🥛"],["soya milk","🫘"],["banana","🍌"],["vegetable","🥦"],["juice","🧃"]];
   MENU.forEach(function (m) {
     var d = document.createElement("div"); d.className = "it";
@@ -581,46 +173,14 @@
   ["MON","TUE","WED","THU","FRI","SAT","SUN"].forEach(function (n) {
     var d = document.createElement("div"); d.className = "d"; d.innerHTML = '<div class="n">' + n + '</div><div class="m"></div>'; $("cal").appendChild(d);
   });
-  S.RECAP.forEach(function (w) { var s = document.createElement("span"); s.textContent = w; s.dataset.w = w; $("rgrid").appendChild(s); });
-  /* 封面和片尾里的角色：复制舞台上的 SVG；对手：Lisa 的衣服和头发换个颜色 */
-  $("castLisa").innerHTML = $("lisa").innerHTML; $("castRobo").innerHTML = $("robo").innerHTML; $("finalRobo").innerHTML = $("robo").innerHTML;
-  ["rival1", "rival2"].forEach(function (id) {
-    var el = $(id); el.innerHTML = $("lisa").innerHTML;
-    el.querySelectorAll(".shirt").forEach(function (p) { p.setAttribute("fill", el.dataset.shirt); });
-    el.querySelectorAll(".hair").forEach(function (p) { p.setAttribute("fill", el.dataset.hair); });
-    el.querySelectorAll(".prop,.star,.lid").forEach(function (p) { p.remove(); });
-  });
-
-  function esc(s) { return s.replace(/[&<>]/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]; }); }
-  function mark(text, hl) {
-    var out = esc(text);
-    (hl || []).slice().sort(function (a, b) { return b.length - a.length; }).forEach(function (w) {
-      var re = new RegExp("(" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "s?)(?![^<]*>)", "i");
-      out = out.replace(re, "<b>$1</b>");
-    });
-    return out;
-  }
-
-  /* ---------- 世界状态与动作 ---------- */
-  var quiet = false;              // 跳着看时静默重放前面的动作：不出声、不打点、不等
   var FOOD = { milk:"🥛", banana:"🍌", soya:"🫘", veg:"🥦", juice:"🧃" };
-  var recapN = 0, recapFlip = false;
+  var PHONE_SCENES = { day1:1, day2:1, day3:1, day4:1 };
 
-  function setMood(m) {
-    var el = $("lisa");
-    el.className = el.className.replace(/\bmood-\w+/g, "").replace(/\s+/g, " ").trim();
-    if (m) el.classList.add("mood-" + m);
-  }
-  function talk(who) { $("lisa").classList.toggle("talk", who === "lisa"); $("robo").classList.toggle("talk", who === "robo"); }
-  function bubble(who, html) {
-    $("bubLisa").classList.toggle("show", who === "lisa"); $("bubRobo").classList.toggle("show", who === "robo");
-    if (who === "lisa") $("bubLisa").innerHTML = html; else if (who === "robo") $("bubRobo").innerHTML = html;
-  }
-  function setEnergy(v) {
+  function setEnergy(v, api) {
     $("energy").classList.add("show"); $("ebar").style.width = v + "%"; $("enum").textContent = v + "%";
     $("energy").classList.toggle("full", v >= 100);
-    if (quiet) return;
-    sfx("rise");
+    if (api.quiet) return;
+    api.sfx("rise");
     for (var i = 0; i < 12; i++) {
       var s = document.createElement("i"); s.className = "spark";
       s.style.setProperty("--dx", (Math.random() * 10 - 3) + "em"); s.style.setProperty("--dy", (Math.random() * 5 - 2.5) + "em");
@@ -628,232 +188,88 @@
       $("energy").appendChild(s); setTimeout(function (el) { el.remove(); }.bind(null, s), 1300);
     }
   }
-  function setDay(txt) {
+  function setDay(txt, api) {
     var d = $("daytag"); d.classList.add("show");
-    if (d.textContent !== txt) { d.textContent = txt; if (!quiet) { d.classList.remove("flip"); void d.offsetWidth; d.classList.add("flip"); } }
+    if (d.textContent !== txt) { d.textContent = txt; if (!api.quiet) { d.classList.remove("flip"); void d.offsetWidth; d.classList.add("flip"); } }
   }
-  function setSky(k) { stage.className = stage.className.replace(/\bsky-\w+/g, "").replace(/\s+/g, " ").trim() + " sky-" + k; }
-  function wordCard(w) {
-    var c = $("wordcard");
-    c.querySelector(".e").textContent = EMOJI[w] || "✨";
-    c.querySelector(".w").innerHTML = w.split("").map(function (ch, i) { return '<span style="animation-delay:' + (i * 40) + 'ms">' + (ch === " " ? "&nbsp;" : esc(ch)) + "</span>"; }).join("");
-    c.querySelector(".c").textContent = CN[w] || "";
-    c.classList.remove("show"); void c.offsetWidth; c.classList.add("show");
-    sfx("ding");
-  }
-  function confetti() {
-    if (quiet) return;
-    var box = $("confetti"); box.innerHTML = "";
-    var colors = ["#22d3ee","#f472b6","#a3e635","#fbbf24","#a78bfa","#fff"];
-    for (var i = 0; i < 70; i++) {
-      var s = document.createElement("i");
-      s.style.left = Math.random() * 100 + "%"; s.style.background = colors[i % colors.length];
-      s.style.animationDuration = (2.2 + Math.random() * 1.6) + "s"; s.style.animationDelay = (Math.random() * .8) + "s";
-      box.appendChild(s);
-    }
-    setTimeout(function () { box.innerHTML = ""; }, 5000);
-  }
-  function wipe() { if (quiet) return; var w = $("wipe"); w.classList.remove("go"); void w.offsetWidth; w.classList.add("go"); sfx("whoosh"); }
-  function later(fn, ms) { if (quiet) fn(); else setTimeout(fn, ms); }
-
-  function race(state) {
+  function race(state, api) {
     var lisa = $("lisa"), r1 = $("rival1"), r2 = $("rival2"), robo = $("robo");
-    stage.classList.add("race"); robo.style.left = "30%";
+    stage.classList.add("race"); robo.style.left = state === "slow" ? "60%" : "30%";   /* 周一 Robo 在右边看着；运动会退到起点旁 */
     [lisa, r1, r2].forEach(function (el) { el.classList.remove("run", "slow"); });
     function dur(a, b, c) { lisa.style.transitionDuration = a; r1.style.transitionDuration = b; r2.style.transitionDuration = c; }
     function pos(a, b, c) { lisa.style.left = a; r1.style.left = b; r2.style.left = c; }
-    if (state === "slow") {           /* 周一：别人跑远了，Lisa 落在后面慢慢挪 */
+    if (state === "slow") {
       lisa.classList.add("run", "slow"); r1.classList.add("run"); r2.classList.add("run");
       dur("0s", "0s", "0s"); pos("14%", "50%", "58%");
-      later(function () { dur("2.4s", "1.8s", "1.8s"); pos("20%", "80%", "87%"); }, 60);
+      api.later(function () { dur("2.4s", "1.8s", "1.8s"); pos("20%", "80%", "87%"); }, 60);
     }
     if (state === "ready") { dur("0s", "0s", "0s"); pos("12%", "0%", "24%"); }
-    if (state === "run") {            /* 全速：Lisa 反超 */
+    if (state === "run") {
       [lisa, r1, r2].forEach(function (el) { el.classList.add("run"); });
-      dur("3.2s", "4.6s", "4.6s"); later(function () { pos("72%", "52%", "58%"); }, 60);
-      if (!quiet) sfx("cheer");
+      dur("3.2s", "4.6s", "4.6s"); api.later(function () { pos("72%", "52%", "58%"); }, 60);
+      api.sfx("cheer");
     }
-    if (state === "win") { dur(".6s", ".6s", ".6s"); pos("76%", "50%", "62%"); confetti(); }
+    if (state === "win") { dur(".6s", ".6s", ".6s"); pos("76%", "50%", "62%"); api.confetti(); }
     if (state === "off") { stage.classList.remove("race"); dur("0s", "0s", "0s"); pos("22%", "4%", "4%"); robo.style.left = "64%"; }
   }
 
-  function act(b) {
-    if (!b.act) return;
-    b.act.split(";").forEach(function (one) {
-      var p = one.indexOf(":"), kind = p < 0 ? one : one.slice(0, p), arg = p < 0 ? "" : one.slice(p + 1);
+  var world = {
+    reset: function (api) {
+      $("daytag").classList.remove("show"); $("energy").classList.remove("show", "full"); $("ebar").style.width = "10%";
+      $("menu").classList.remove("show"); document.querySelectorAll("#menu .it").forEach(function (d) { d.classList.remove("on"); });
+      $("phone").classList.remove("show", "ring"); $("mission").classList.remove("show"); $("cal").classList.remove("show");
+      $("scanbeam").classList.remove("on"); $("plate").innerHTML = ""; race("off", api);
+    },
+    enter: function (id, api) {
+      $("menu").classList.remove("show"); $("phone").classList.remove("show", "ring"); $("mission").classList.remove("show");
+      $("cal").classList.remove("show"); $("plate").innerHTML = ""; $("scanbeam").classList.remove("on");
+      if (id !== "monday" && id !== "sports") race("off", api);
+      if (id === "sports") race("ready", api);
+      if (PHONE_SCENES[id]) $("phone").classList.add("show");
+      if (id === "monday" || id === "scan" || id === "sports" || id === "recap" || id === "end") api.setMood("");
+    },
+    act: function (kind, arg, b, api) {
       switch (kind) {
-        case "bgm": if (arg === "start" && !quiet) bgmStart(); break;
-        case "sfx": sfx(arg); break;
-        case "sky": setSky(arg); break;
-        case "day": setDay(arg); break;
-        case "say": talk(arg); bubble(arg, mark(b.t || "", b.hl)); break;
-        case "mood": setMood(arg); break;
-        case "card": wordCard(arg); break;
-        case "energy": setEnergy(parseInt(arg, 10)); break;
-        case "scan": $("scanbeam").classList.remove("on"); void $("scanbeam").offsetWidth; $("scanbeam").classList.add("on"); talk("robo"); bubble("robo", mark(b.t, b.hl)); sfx("scan"); break;
-        case "mission": $("mission").classList.remove("show"); void $("mission").offsetWidth; $("mission").classList.add("show"); sfx("pop"); break;
+        case "day": setDay(arg, api); break;
+        case "energy": setEnergy(parseInt(arg, 10), api); break;
+        case "scan": $("scanbeam").classList.remove("on"); void $("scanbeam").offsetWidth; $("scanbeam").classList.add("on"); api.talk("robo"); api.bubble("robo", api.mark(b.t, b.hl)); api.sfx("scan"); break;
+        case "mission": $("mission").classList.remove("show"); void $("mission").offsetWidth; $("mission").classList.add("show"); api.sfx("pop"); break;
         case "menu":
           $("menu").classList.add("show"); $("mission").classList.remove("show");
-          if (arg === "all") document.querySelectorAll("#menu .it").forEach(function (d, i) { later(function () { d.classList.add("on"); sfx("pop"); }, 350 + i * 420); });
+          if (arg === "all") document.querySelectorAll("#menu .it").forEach(function (d, i) { api.later(function () { d.classList.add("on"); api.sfx("pop"); }, 350 + i * 420); });
           break;
-        case "ring": $("phone").classList.add("show"); $("phone").classList.remove("ring"); void $("phone").offsetWidth; $("phone").classList.add("ring"); sfx("ring"); break;
-        case "food": var f = document.createElement("span"); f.className = "f"; f.textContent = FOOD[arg] || "🍽️"; $("plate").appendChild(f); sfx("pop"); break;
+        case "ring": $("phone").classList.add("show"); $("phone").classList.remove("ring"); void $("phone").offsetWidth; $("phone").classList.add("ring"); api.sfx("ring"); break;
+        case "food": var f = document.createElement("span"); f.className = "f"; f.textContent = FOOD[arg] || "🍽️"; $("plate").appendChild(f); api.sfx("pop"); break;
         case "eat":
-          $("lisa").classList.remove("chew"); void $("lisa").offsetWidth; $("lisa").classList.add("chew"); sfx("eat");
-          document.querySelectorAll("#plate .f").forEach(function (f) { later(function () { f.classList.add("gone"); }, 700); });
+          $("lisa").classList.remove("chew"); void $("lisa").offsetWidth; $("lisa").classList.add("chew"); api.sfx("eat");
+          document.querySelectorAll("#plate .f").forEach(function (f) { api.later(function () { f.classList.add("gone"); }, 700); });
           break;
-        case "race": race(arg); break;
+        case "race": race(arg, api); break;
         case "cal":
           $("cal").classList.add("show");
           document.querySelectorAll("#cal .d").forEach(function (d, i) {
             var on = arg === "7" || (arg === "3" && (i === 0 || i === 2 || i === 4));
             d.classList.toggle("on", on); d.querySelector(".m").textContent = on ? (arg === "7" ? "🍳" : "🧃") : "";
           });
-          if (arg !== "ask") sfx("pop");
+          if (arg !== "ask") api.sfx("pop");
           break;
-        case "recap":
-          if (arg === "start") {
-            $("recap").classList.add("show"); recapN = 0; recapFlip = false; $("rcount").textContent = 0;
-            document.querySelectorAll("#rgrid span").forEach(function (s) { s.className = ""; });
-            $("rcard").classList.remove("flip"); $("rfe").textContent = "🤖"; $("rfw").textContent = "Look back!"; $("rfc").textContent = "回顾";
-          } else if (arg === "done") {
-            document.querySelectorAll("#rgrid span").forEach(function (s) { s.className = "done"; }); confetti();
-          } else {
-            recapFlip = !recapFlip;
-            var tgt = recapFlip ? ["rbe","rbw","rbc"] : ["rfe","rfw","rfc"];
-            $(tgt[0]).textContent = EMOJI[arg] || "✨"; $(tgt[1]).textContent = arg; $(tgt[2]).textContent = CN[arg] || "";
-            $("rcard").classList.toggle("flip", recapFlip);
-            recapN++; $("rcount").textContent = recapN;
-            document.querySelectorAll("#rgrid span").forEach(function (s) { s.classList.remove("on"); if (s.dataset.w === arg) s.classList.add("on", "done"); });
-            sfx("whoosh");
-          }
-          break;
-        case "final": $("recap").classList.remove("show"); $("final").classList.add("show"); confetti(); break;
       }
-    });
-  }
-
-  /* 回到开场的样子 */
-  function resetWorld() {
-    setSky("day"); setMood(""); talk(""); bubble("");
-    $("daytag").classList.remove("show"); $("energy").classList.remove("show", "full"); $("ebar").style.width = "10%";
-    $("wordcard").classList.remove("show"); $("menu").classList.remove("show"); document.querySelectorAll("#menu .it").forEach(function (d) { d.classList.remove("on"); });
-    $("phone").classList.remove("show", "ring"); $("mission").classList.remove("show"); $("cal").classList.remove("show");
-    $("scanbeam").classList.remove("on"); $("plate").innerHTML = ""; race("off");
-    $("cover").classList.add("show"); $("recap").classList.remove("show"); $("final").classList.remove("show"); $("confetti").innerHTML = "";
-  }
-  /* 每页开场：收掉上一页的道具 */
-  var PHONE_SCENES = { day1:1, day2:1, day3:1, day4:1 };
-  function enterScene(id) {
-    $("cover").classList.toggle("show", id === "cover");
-    $("menu").classList.remove("show"); $("phone").classList.remove("show", "ring"); $("mission").classList.remove("show");
-    $("cal").classList.remove("show"); $("wordcard").classList.remove("show"); bubble(""); talk(""); $("plate").innerHTML = "";
-    $("scanbeam").classList.remove("on");
-    if (id !== "monday" && id !== "sports") race("off");
-    if (id === "sports") race("ready");
-    if (PHONE_SCENES[id]) $("phone").classList.add("show");
-    if (id !== "recap") $("recap").classList.remove("show");
-    if (id === "monday" || id === "scan" || id === "sports" || id === "recap" || id === "end") setMood("");
-    wipe();
-  }
-
-  /* ---------- 播放器 ---------- */
-  var idx = -1, playing = false, timer = null, cur = null, curScene = null, ended = false, lastRendered = -1;
-  var SPEAKER = { robo:"🤖", lisa:"👧", word:"🔊" };
-
-  function stopCur() {
-    if (timer) { clearTimeout(timer); timer = null; }
-    if (cur) { cur.onended = null; cur.onerror = null; cur.pause(); cur = null; }
-    if (window.speechSynthesis) speechSynthesis.cancel();
-    talk(""); duck(false);
-  }
-
-  /* 顺着放：只做这一拍的动作。跳着看：从头静默重放到前一拍，再正常做这一拍。 */
-  function render(i) {
-    var b = BEATS[i];
-    if (i !== lastRendered + 1) {
-      quiet = true; resetWorld(); curScene = null;
-      for (var k = 0; k < i; k++) {
-        if (BEATS[k].s !== curScene) { enterScene(BEATS[k].s); curScene = BEATS[k].s; }
-        act(BEATS[k]);
-      }
-      quiet = false;
     }
-    if (b.s !== curScene) { enterScene(b.s); curScene = b.s; }
-    showSegs(b.s);
-    act(b);
-    if (b.t) {
-      $("subEn").innerHTML = '<span class="spk">' + SPEAKER[b.v] + "</span>" + mark(b.t, b.hl);
-      $("subCn").textContent = b.cn || (b.v === "word" ? (CN[b.t] || "") : "");
-    } else { $("subEn").innerHTML = ""; $("subCn").textContent = ""; }
-    light(b.hl);
-    lastRendered = i;
-  }
+  };
 
-  function playBeat(i) {
-    stopCur();
-    if (i >= BEATS.length) { finish(); return; }
-    idx = i; ended = false; render(i);
-    var b = BEATS[i];
-    if (!playing) return;
-    if (!b.t) { timer = setTimeout(function () { playBeat(i + 1); }, (b.wait || 1200) / rate()); return; }
-    var f = M[S.audioKey(b)];
-    if (f) {
-      cur = new Audio(AUDIO_BASE + f); cur.playbackRate = rate();
-      cur.onplaying = function () { stampVoice(i, AUDIO_BASE + f); duck(true); };
-      cur.onended = function () { talk(""); duck(false); timer = setTimeout(function () { playBeat(i + 1); }, 350 / rate()); };
-      cur.onerror = function () { fallback(b, i); };
-      cur.play().catch(function () { fallback(b, i); });
-    } else fallback(b, i);
-  }
-  function fallback(b, i) {
-    cur = null;
-    if (window.speechSynthesis) {
-      var u = new SpeechSynthesisUtterance(b.t); u.lang = "en-GB"; u.rate = .9 * rate();
-      u.onend = function () { talk(""); timer = setTimeout(function () { playBeat(i + 1); }, 350); }; u.onerror = u.onend;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-    } else timer = setTimeout(function () { playBeat(i + 1); }, (900 + b.t.length * 70) / rate());
-  }
-  function rate() { return parseFloat($("rate").value) || 1; }
-  function finish() {
-    playing = false; ended = true; idx = BEATS.length - 1; $("btnPlay").textContent = "↺ 再看一遍";
-    if (bgm && !bgm.paused) { var fade = setInterval(function () { if (!bgm || bgm.volume <= .02) { clearInterval(fade); bgmStop(); return; } bgm.volume = Math.max(0, bgm.volume - .02); }, 120); }
-    if (RENDER) window.__render.done = now();
-  }
-  function restart() { stopCur(); bgmStop(); idx = -1; lastRendered = -1; curScene = null; ended = false; relight(); playing = true; $("btnPlay").textContent = "⏸ 暂停"; playBeat(0); }
-  function togglePlay() {
-    if (ended) { restart(); return; }
-    if (playing) { playing = false; stopCur(); if (bgm) bgm.pause(); $("btnPlay").textContent = "▶ 播放"; return; }
-    playing = true; $("btnPlay").textContent = "⏸ 暂停"; if (bgmWanted) bgmStart(); playBeat(idx < 0 ? 0 : idx);
-  }
-  function uncover() { $("startcover").classList.add("off"); }
-
-  function syncDownload() {
-    var cn = $("tgCn").checked;
-    $("dl").href = cn ? "视频/英语4A-Unit7.mp4" : "视频/英语4A-Unit7-无字幕.mp4";
-    $("dl").download = "英语4A Unit 7 Healthy food" + (cn ? "" : " 无字幕") + ".mp4";
-    $("dl").textContent = cn ? "⬇ 下载 mp4" : "⬇ 下载 mp4（无字幕）";
-  }
-  syncDownload();
-
-  $("startcover").addEventListener("click", function () { uncover(); restart(); });
-  $("btnPlay").addEventListener("click", function () { uncover(); togglePlay(); });
-  $("btnRestart").addEventListener("click", function () { uncover(); restart(); });
-  $("btnNext").addEventListener("click", function () { uncover(); if (idx < BEATS.length - 1) { ended = false; playBeat(idx + 1); } });
-  $("btnPrev").addEventListener("click", function () { uncover(); ended = false; playBeat(Math.max(0, idx - 1)); });
-  $("rate").addEventListener("input", function () { $("rateV").textContent = rate().toFixed(1) + "×"; if (cur) cur.playbackRate = rate(); });
-  $("tgCn").addEventListener("change", function () { document.body.classList.toggle("nocn", !$("tgCn").checked); syncDownload(); });
-  document.addEventListener("keydown", function (e) {
-    if (e.target.tagName === "INPUT") return;
-    if (e.code === "Space") { e.preventDefault(); $("btnPlay").click(); }
-    if (e.code === "ArrowRight") $("btnNext").click();
-    if (e.code === "ArrowLeft") $("btnPrev").click();
+  window.视频播放器.init({
+    unit: 7,
+    script: window.U7脚本, audio: window.U7音频,
+    bgm: "音频/sfx/bgm-mission.mp3",
+    title: "英语4A Unit 7 Healthy food",
+    cover: { small: "Unit 7 · Healthy food", big: "Lisa's Energy Mission", cn: "Lisa 的<b>能量任务</b>", start: "约 4 分钟 · 21 个单词词组 · 全英文配音 · 有音乐" },
+    emoji: { breakfast:"🍳", menu:"📋", juice:"🧃", milk:"🥛", banana:"🍌", week:"📅", eat:"😋", tomorrow:"☀️",
+      energy:"⚡", protein:"💪", vitamin:"🌈", cry:"😫", healthy:"💚", favourite:"⭐", easy:"👌", vegetable:"🥦",
+      "soya milk":"🫘", "make a video call":"📱", "how often":"❓", "every day":"🔁", "two or three times a week":"✌️" },
+    world: world
   });
-
-  /* 初始画面：封面 */
-  quiet = true; resetWorld(); quiet = false; showSegs("cover");
 })();
 </script>
-<script src="检查更新.js?v=202611292125" data-build="202611292125"></script>
+<script src="检查更新.js?v=202611301254" data-build="202611301254"></script>
 </body>
 </html>

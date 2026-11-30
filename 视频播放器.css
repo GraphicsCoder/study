@@ -1,0 +1,242 @@
+/* AI 短视频共用样式：舞台、角色、字幕、单词卡、气泡、三个全屏层、控制栏、单词墙。
+   每个单元的页面再加一份自己的布景样式。 */
+:root{
+  --bg:#0b1020; --ink:#f6f7fb; --muted:#9aa3b8; --line:#232a3f;
+  --brand:#22d3ee; --pink:#f472b6; --lime:#a3e635; --amber:#fbbf24; --violet:#a78bfa;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);line-height:1.5;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px 12px 50px}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.topbar a{color:var(--muted);text-decoration:none;font-size:13px}
+.topbar h1{font-size:16px;margin:0;flex:1;font-weight:600}
+.topbar .ai{font-size:11px;color:#0b1020;background:linear-gradient(90deg,var(--brand),var(--violet));
+  border-radius:99px;padding:2px 9px;font-weight:700;letter-spacing:.5px}
+
+/* ================= 舞台 ================= */
+/* 舞台里所有尺寸都用 em，根字号跟着舞台宽度走（容器查询），手机、iPad、渲染成 1280 宽都是同一版面 */
+.stage{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;container-type:inline-size;
+  border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.45);user-select:none;font-size:10px}
+@container (min-width: 0px){ .stage > *{font-size:1.25cqw} }
+.shade{position:absolute;left:0;right:0;bottom:0;height:30%;pointer-events:none;z-index:6;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55))}
+
+/* 天空：默认一套，世界可以再加 */
+.sky{position:absolute;inset:0;transition:background 1.6s ease;background:linear-gradient(180deg,#5fb8ff 0%,#aee0ff 55%,#e9f7ff 100%)}
+.stage.sky-dawn .sky{background:linear-gradient(180deg,#5b6bd6 0%,#f29ab0 45%,#ffd58a 100%)}
+.stage.sky-day .sky{background:linear-gradient(180deg,#5fb8ff 0%,#aee0ff 55%,#e9f7ff 100%)}
+.stage.sky-golden .sky{background:linear-gradient(180deg,#6aa9e8 0%,#f7c66b 55%,#ffe6b0 100%)}
+.stage.sky-evening .sky,.stage.sky-dusk .sky{background:linear-gradient(180deg,#3b2a6b 0%,#c95a7a 45%,#ffb067 100%)}
+.sun{position:absolute;width:9em;height:9em;border-radius:50%;left:72%;top:14%;
+  background:radial-gradient(circle,#fff7c2 0%,#ffd56a 55%,rgba(255,213,106,0) 72%);
+  box-shadow:0 0 6em 2em rgba(255,220,120,.35);transition:all 1.6s ease}
+.stage.sky-dawn .sun{top:40%;left:60%}
+.stage.sky-golden .sun{top:30%;left:16%;background:radial-gradient(circle,#fff3c4 0%,#ffbe5c 55%,rgba(255,190,92,0) 72%)}
+.stage.sky-evening .sun,.stage.sky-dusk .sun{top:46%;left:18%;background:radial-gradient(circle,#ffe0b0 0%,#ff9a5c 55%,rgba(255,154,92,0) 72%)}
+.cloud{position:absolute;width:9em;height:3em;border-radius:99px;background:rgba(255,255,255,.85);animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud::before{width:4em;height:4em;left:1.5em;top:-2em}
+.cloud::after{width:3em;height:3em;left:4.5em;top:-1.2em}
+.cloud.c1{top:12%;left:-12em;animation-duration:70s}
+.cloud.c2{top:26%;left:-12em;animation-duration:95s;animation-delay:-40s;transform:scale(.7)}
+.cloud.c3{top:8%;left:-12em;animation-duration:120s;animation-delay:-80s;transform:scale(1.2)}
+@keyframes drift{to{transform:translateX(130cqw)}}
+
+/* 进度分段 */
+.segs{position:absolute;top:.8em;left:1em;right:1em;display:flex;gap:.3em;z-index:12}
+.segs i{flex:1;height:.35em;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden;position:relative}
+.segs i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.segs i.done::after{transform:scaleX(1)}
+.segs i.now::after{transform:scaleX(.5);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scaleX(.9)}}
+
+/* 单词卡 */
+.wordcard{position:absolute;left:50%;top:1.9em;transform:translateX(-50%) scale(0);z-index:7;background:#fff;color:#111a33;border-radius:1em;
+  padding:.6em 1.2em .55em;text-align:center;box-shadow:0 .8em 2em rgba(0,0,0,.35),0 0 0 .3em #fbbf24;min-width:12em;transition:transform .35s cubic-bezier(.2,.9,.3,1.5)}
+.wordcard.show{transform:translateX(-50%) scale(1)}
+.wordcard .e{font-size:2.6em;line-height:1.05}
+.wordcard .w{font-size:1.7em;font-weight:900;letter-spacing:.02em;color:#c2410c;white-space:nowrap;line-height:1.1}
+.wordcard .w span{display:inline-block;animation:letter .4s cubic-bezier(.2,.9,.3,1.6) both}
+@keyframes letter{from{transform:translateY(.6em) scale(.4);opacity:0}to{transform:none;opacity:1}}
+.wordcard .c{font-size:1em;color:#475569;margin-top:.1em}
+
+/* 对话气泡：Lisa 左中、Robo 右上、Tom / Amy 右中 */
+.bubble{position:absolute;z-index:5;background:#fff;color:#111a33;border-radius:1em;padding:.6em .9em;font-size:1.25em;font-weight:600;line-height:1.35;
+  max-width:26em;box-shadow:0 .5em 1.5em rgba(0,0,0,.25);opacity:0;transform:scale(.8);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.4)}
+.bubble.show{opacity:1;transform:scale(1)}
+.bubble b{color:#c2410c}
+.bubble::after{content:"";position:absolute;width:1.2em;height:1.2em;background:#fff;transform:rotate(45deg)}
+.bubble[data-who=lisa]{left:33%;bottom:56%;transform-origin:left bottom}
+.bubble[data-who=lisa]::after{left:-.4em;bottom:1em}
+.bubble[data-who=robo]{right:3%;top:4.2em;transform-origin:right bottom;max-width:22em}
+.bubble[data-who=robo]::after{right:2em;bottom:-.5em}
+.bubble[data-who=boy],.bubble[data-who=girl]{right:4%;bottom:58%;transform-origin:right bottom;max-width:20em}
+.bubble[data-who=boy]::after,.bubble[data-who=girl]::after{right:1.5em;bottom:-.5em}
+
+/* 字幕 */
+.sub-en{position:absolute;left:3%;right:3%;bottom:2.6em;text-align:center;font-size:1.55em;font-weight:700;color:#fff;text-shadow:0 .1em .5em rgba(0,0,0,.9);pointer-events:none;z-index:12}
+.sub-en b{color:#fde047}
+.sub-en .spk{margin-right:.3em}
+.sub-cn{position:absolute;left:3%;right:3%;bottom:.9em;text-align:center;font-size:1.05em;color:#e2e8f0;text-shadow:0 .1em .4em rgba(0,0,0,.9);pointer-events:none;z-index:12}
+body.nocn .sub-cn{visibility:hidden}
+
+/* ================= 角色 ================= */
+.who{position:absolute;z-index:4}
+.who svg{width:100%;height:100%;overflow:visible}
+.eye{transform-origin:center;transform-box:fill-box;animation:blink 4s infinite}
+.eye.r{animation-delay:.1s}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.mouth path{display:none}
+.mouth .m-smile{display:block}
+.mood-tired .mouth .m-smile,.mood-sleepy .mouth .m-smile,.mood-yuck .mouth .m-smile,.mood-happy .mouth .m-smile,
+.mood-win .mouth .m-smile,.mood-shrug .mouth .m-smile,.mood-think .mouth .m-smile,.mood-catch .mouth .m-smile{display:none}
+.mood-tired .mouth .m-frown,.mood-shrug .mouth .m-frown{display:block}
+.mood-sleepy .mouth .m-o,.mood-think .mouth .m-o,.mood-catch .mouth .m-o{display:block}
+.mood-happy .mouth .m-big,.mood-win .mouth .m-big{display:block}
+.mood-yuck .mouth .m-yuck{display:block}
+.mouth{transform-origin:60px 68px}
+.talk .mouth{animation:talk .28s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.6)}to{transform:scaleY(1.25)}}
+.arm{transition:transform .4s}
+.arm.l{transform-origin:38px 100px} .arm.r{transform-origin:82px 100px}
+.mood-shrug .arm.l{transform:rotate(70deg)} .mood-shrug .arm.r{transform:rotate(-70deg)}
+.mood-win .arm.l{transform:rotate(160deg)} .mood-win .arm.r{transform:rotate(-160deg)}
+.mood-think .arm.r{transform:rotate(-150deg) translate(-6px,-8px)}
+.mood-catch .arm.r{transform:rotate(-165deg)}
+.mood-pick .arm.l{transform:rotate(150deg)} .mood-pick .arm.r{transform:rotate(-150deg)}
+.held{display:none} .mood-catch .held{display:block}
+.leg.l{transform-origin:50px 150px} .leg.r{transform-origin:70px 150px}
+.run .leg.l{animation:runL .32s ease-in-out infinite alternate}
+.run .leg.r{animation:runR .32s ease-in-out infinite alternate}
+.run .arm.l{animation:runR .32s ease-in-out infinite alternate}
+.run .arm.r{animation:runL .32s ease-in-out infinite alternate}
+.run.slow .leg.l,.run.slow .leg.r,.run.slow .arm.l,.run.slow .arm.r{animation-duration:.9s}
+.walk .leg.l{animation:walkL .5s ease-in-out infinite alternate}
+.walk .leg.r{animation:walkR .5s ease-in-out infinite alternate}
+.walk .arm.l{animation:walkR .5s ease-in-out infinite alternate}
+.walk .arm.r{animation:walkL .5s ease-in-out infinite alternate}
+@keyframes runL{from{transform:rotate(32deg)}to{transform:rotate(-32deg)}}
+@keyframes runR{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+@keyframes walkL{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}
+@keyframes walkR{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.run .torso{animation:bounce .32s ease-in-out infinite alternate}
+.run.slow .torso{animation-duration:.9s}
+.walk .torso{animation:bounce .5s ease-in-out infinite alternate}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.torso{transition:transform .5s;transform-origin:60px 150px}
+.mood-tired .torso{transform:rotate(8deg) translateY(6px)}
+.lid{opacity:0;transition:opacity .3s}
+.mood-tired .lid{opacity:1}
+.mood-sleepy .eye,.mood-yuck .eye{transform:scaleY(.15);animation:none}
+.mood-win .eye{display:none}
+.star{display:none;fill:#fbbf24;transform-origin:center;transform-box:fill-box}
+.mood-win .star{display:block;animation:twinkle .6s ease-in-out infinite alternate}
+@keyframes twinkle{from{transform:scale(.9)}to{transform:scale(1.15)}}
+.prop{display:none;font-weight:900}
+.mood-tired .p-sweat{display:block;animation:drop 1.2s ease-in infinite}
+.mood-sleepy .p-zzz{display:block;animation:floatup 2s ease-out infinite}
+.mood-think .p-q{display:block;animation:floatup 1.6s ease-out infinite}
+@keyframes drop{from{transform:translateY(0);opacity:1}to{transform:translateY(14px);opacity:0}}
+@keyframes floatup{from{transform:translateY(0);opacity:0}30%{opacity:1}to{transform:translateY(-16px);opacity:0}}
+.skin{fill:#ffd9b3;transition:fill .4s}
+.mood-yuck .skin{fill:#cfe8b0}
+.who.mood-happy svg{animation:hop .5s ease-in-out 2}
+.who.mood-win svg{animation:hop .45s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4em)}}
+.chew .mouth{animation:chew .22s ease-in-out 8 alternate}
+@keyframes chew{from{transform:scaleY(.4)}to{transform:scaleY(1.1)}}
+/* Robo 零件 */
+.led rect{transform-origin:bottom;transform-box:fill-box;transform:scaleY(.3);transition:transform .2s}
+.talk .led rect{animation:led .22s ease-in-out infinite alternate}
+.talk .led rect:nth-child(2){animation-delay:.05s}
+.talk .led rect:nth-child(3){animation-delay:.1s}
+.talk .led rect:nth-child(4){animation-delay:.15s}
+.talk .led rect:nth-child(5){animation-delay:.08s}
+@keyframes led{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+.ball{animation:glowball 1.2s ease-in-out infinite alternate}
+@keyframes glowball{from{filter:drop-shadow(0 0 2px #22d3ee)}to{filter:drop-shadow(0 0 9px #22d3ee)}}
+.jet{animation:jet .25s ease-in-out infinite alternate;transform-origin:top;transform-box:fill-box}
+@keyframes jet{from{transform:scaleY(.7);opacity:.6}to{transform:scaleY(1.2);opacity:1}}
+@keyframes hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-1em)}}
+@keyframes popin{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* 翻页扫光 / 彩纸 */
+.wipe{position:absolute;inset:-20%;z-index:9;pointer-events:none;display:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.95) 50%,transparent 70%);transform:translateX(-120%)}
+.wipe.go{display:block;animation:wipe .55s ease-in-out both}
+@keyframes wipe{to{transform:translateX(120%)}}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.confetti i{position:absolute;top:-5%;width:.7em;height:1.1em;border-radius:.15em;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110cqh) rotate(720deg)}}
+
+/* 封面 / 回顾 / 片尾 */
+.layer{position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(120% 90% at 50% 0%,#1b2340,#0b1020 70%)}
+.layer.show{display:flex}
+.layer::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.5));pointer-events:none}
+#cover .t1{font-size:1.2em;letter-spacing:.4em;color:#9aa3b8;text-transform:uppercase}
+#cover .t2{font-size:3.4em;font-weight:900;line-height:1.1;margin:.1em 0;background:linear-gradient(90deg,#22d3ee,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+#cover .t3{font-size:1.5em;font-weight:700;color:#fff}
+#cover .t3 b{color:#fde047}
+#cover .slogan{margin-top:1.2em;font-size:1.2em;font-weight:800;padding:.4em 1.4em;border-radius:99px;border:.15em solid #22d3ee;color:#22d3ee;box-shadow:0 0 2em rgba(34,211,238,.4) inset;animation:glow 1.4s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 3em rgba(34,211,238,.8) inset;transform:scale(1.03)}}
+#cover .cast{display:flex;gap:4em;margin-top:1.2em;align-items:flex-end}
+#cover .cast .who{position:static}
+#cover .cast #castLisa{height:15em;aspect-ratio:120/200} #cover .cast #castRobo{aspect-ratio:120/140;height:11em;margin-bottom:1.5em;animation:hover 2.4s ease-in-out infinite}
+#recap{justify-content:center;padding-top:1.5em}
+#recap .big{width:22em;height:14em;perspective:60em;margin-bottom:1em}
+#recap .card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#recap .card.flip{transform:rotateY(180deg)}
+#recap .face{position:absolute;inset:0;border-radius:1.2em;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:#111a33;box-shadow:0 1em 3em rgba(0,0,0,.5)}
+#recap .face.back{transform:rotateY(180deg)}
+#recap .face .e{font-size:4em;line-height:1.1}
+#recap .face .w{font-size:2em;font-weight:900;color:#c2410c;white-space:nowrap}
+#recap .face .c{font-size:1.1em;color:#475569}
+#recap .grid{display:grid;gap:.4em;width:84%}
+#recap .grid span{background:#1a2238;color:#5b657d;border-radius:.5em;font-size:.75em;font-weight:700;padding:.3em .2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .3s}
+#recap .grid span.on{background:#fbbf24;color:#111a33;transform:scale(1.06)}
+#recap .grid span.done{background:#a3e635;color:#111a33}
+#recap .count{margin-top:.8em;font-size:1.1em;color:#9aa3b8;letter-spacing:.2em}
+#recap .count b{color:#a3e635;font-size:1.3em}
+#final .robo{position:static;height:10.5em;aspect-ratio:120/140;animation:hover 1.6s ease-in-out infinite}
+#final .big{font-size:3.6em;font-weight:900;letter-spacing:.06em;margin-top:.2em;background:linear-gradient(90deg,#22d3ee,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+#final .q{font-size:1.4em;color:#e2e8f0}
+
+/* 开场遮罩 */
+.startcover{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;background:rgba(11,16,32,.72);backdrop-filter:blur(4px);cursor:pointer}
+.startcover.off{display:none}
+.startcover .play{font-size:1.5em;font-weight:800;background:var(--brand);color:#0b1020;border-radius:99px;padding:.5em 1.6em}
+.startcover .sub{font-size:1em;color:#cbd5e1}
+
+/* ================= 控制 / 单词墙 ================= */
+.ctrl{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 10px;flex-wrap:wrap}
+.ctrl button,.ctrl a.dl{border:1px solid var(--line);background:#121a30;color:var(--ink);border-radius:99px;padding:9px 16px;font-size:14px;cursor:pointer;text-decoration:none}
+.ctrl button.pri{background:var(--brand);color:#0b1020;font-weight:700;font-size:16px;padding:10px 26px;border-color:transparent}
+.ctrl button:active{transform:scale(.96)}
+.ctrl a.dl:hover{border-color:var(--brand)}
+.ctrl .sp{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.ctrl .sp input{width:110px;accent-color:var(--brand)}
+.ctrl label.tg{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:5px;cursor:pointer}
+.wall{background:#0f1528;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.wall h3{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between}
+.wall h3 b{color:var(--lime)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;border-radius:99px;padding:4px 11px;background:#1a2238;color:#5b657d;border:1px solid transparent;transition:all .3s;cursor:pointer}
+.chip small{opacity:.8;margin-left:4px;font-size:11px}
+.chip.lit{color:#e2e8f0;background:#1f2a46;border-color:#334155}
+.chip.hot{color:#0b1020;background:var(--amber);border-color:var(--amber);transform:scale(1.08);font-weight:700}
+.tip{font-size:12.5px;color:var(--muted);line-height:1.8;margin-top:12px}
+
+/* 渲染模式（?render=1）：无头浏览器录 mp4 用。只留舞台，铺满整个视口，没有圆角和边框。 */
+body.render{background:#000}
+body.render .wrap{max-width:none;padding:0}
+body.render .topbar,body.render .ctrl,body.render .wall,body.render .tip,body.render .startcover{display:none}
+body.render .stage{position:fixed;inset:0;aspect-ratio:auto;border-radius:0;border:0;box-shadow:none}
+
+@media (max-width:520px){
+  .wrap{padding:10px 8px 40px}
+  .stage{border-radius:14px}
+  .ctrl button{padding:8px 13px;font-size:13px}
+  .ctrl button.pri{padding:9px 20px;font-size:15px}
+}

@@ -15,7 +15,7 @@
  * 于是开始「能量任务」：一周里每天 Robo 打视频电话送一样健康早餐，能量槽一天天涨，
  * 周六运动会 Lisa 跑了第一。结尾回顾像翻幻灯片一样把 21 个词过一遍。
  *
- * 生成U7视频音频.py 会把这里每一条 t 生成 mp3；浏览器里挂到 window.U7脚本。
+ * 生成视频音频.py 7 会把这里每一条 t 生成 mp3；浏览器里挂到 window.U7脚本。
  */
 (function (root) {
   "use strict";
@@ -183,7 +183,7 @@
   /* 配音文件的键：角色 + 原文。生成脚本和播放器用同一个函数，才对得上。 */
   function audioKey(b) { return b.v + "|" + b.t; }
 
-  var api = { VOICES: VOICES, BEATS: BEATS, SCENES: SCENES, RECAP: RECAP, audioKey: audioKey };
+  var api = { unit: 7, VOICES: VOICES, BEATS: BEATS, SCENES: SCENES, RECAP: RECAP, audioKey: audioKey };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.U7脚本 = api;
 })(typeof window !== "undefined" ? window : this);

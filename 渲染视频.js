@@ -97,7 +97,7 @@ const FFMPEG = findFfmpeg();
 const BROWSER = findBrowser();
 
 /* ---------- 静态服务：页面要从 http 打开，file:// 下 Audio 和脚本会被拦 ---------- */
-const MIME = { ".html": "text/html;charset=utf-8", ".js": "text/javascript", ".mp3": "audio/mpeg", ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain" };
+const MIME = { ".html": "text/html;charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".mp3": "audio/mpeg", ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain" };
 function serve() {
   return new Promise(resolve => {
     const srv = http.createServer((req, res) => {
@@ -114,7 +114,7 @@ function serve() {
 async function render(variant) {
   const OUT = path.join(OUT_DIR, variant.out);
   const t0 = Date.now();
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "u7render-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `u${unit}render-`));
   const frameDir = path.join(tmp, "frames"); fs.mkdirSync(frameDir);
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}/`;
@@ -130,10 +130,22 @@ async function render(variant) {
   const errs = [];
   page.on("pageerror", e => errs.push(e.message));
   page.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
+  page.on("response", r => { if (r.status() >= 400) errs.push(r.status() + " " + decodeURIComponent(r.url())); });
 
   await page.goto(base + encodeURIComponent(PAGE) + variant.query);
   await page.waitForFunction(() => window.__render);
   await page.waitForTimeout(400);   // 字体、emoji 到位
+
+  /* 共用样式没加载上的话，录出来是一页白底黑字、人物是黑影（Unit 6 第一次就这么废了一片）。
+     渲染模式下 视频播放器.css 会把顶栏藏掉，拿这个当样式到位的信号，不到位就别往下走。 */
+  const styled = await page.evaluate(() => {
+    const bar = document.querySelector(".topbar"), st = document.getElementById("stage");
+    return !!bar && getComputedStyle(bar).display === "none" && !!st && getComputedStyle(st).position === "fixed";
+  });
+  if (!styled) {
+    console.error("样式没生效：视频播放器.css 没加载上，渲染出来会是白底文字。页面报错：" + (errs.join(" | ") || "无"));
+    await browser.close(); srv.close(); process.exit(1);
+  }
 
   /* 录帧：CDP 推一帧我们就存一帧，记下它的时间戳 */
   const cdp = await page.context().newCDPSession(page);
